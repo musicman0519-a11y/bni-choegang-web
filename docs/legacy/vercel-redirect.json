@@ -1,0 +1,16 @@
+{
+  "redirects": [
+    { "source": "/blog/:slug", "destination": "https://choegang.co.kr/blog/:slug/", "permanent": true },
+    { "source": "/blog.html", "destination": "https://choegang.co.kr/blog.html", "permanent": true },
+    { "source": "/blogs.html", "destination": "https://choegang.co.kr/blog.html", "permanent": true },
+    { "source": "/members.html", "destination": "https://choegang.co.kr/experts.html", "permanent": true },
+    { "source": "/member.html", "destination": "https://choegang.co.kr/experts.html", "permanent": true },
+    { "source": "/category.html", "destination": "https://choegang.co.kr/experts.html", "permanent": true },
+    { "source": "/collaborate.html", "destination": "https://choegang.co.kr/contact.html", "permanent": true },
+    { "source": "/visitor.html", "destination": "https://choegang.co.kr/visitor.html", "permanent": true },
+    { "source": "/about.html", "destination": "https://choegang.co.kr/about.html", "permanent": true },
+    { "source": "/areas.html", "destination": "https://choegang.co.kr/about.html", "permanent": true },
+    { "source": "/topic/:slug*", "destination": "https://choegang.co.kr/blog.html", "permanent": true },
+    { "source": "/(.*)", "destination": "https://choegang.co.kr/", "permanent": true }
+  ]
+}
