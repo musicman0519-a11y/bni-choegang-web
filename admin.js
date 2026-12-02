@@ -388,6 +388,65 @@
     if (check(await sb.from("members").insert(rows), `멤버 ${rows.length}명을 가져왔어요.`)) loaders.members();
   });
 
+  // ── 통계 ───────────────────────────────────────────────
+  const ACTION_LABEL = { profile_view: "프로필 조회", namecard: "명함보기", homepage: "홈페이지", contact: "문의 버튼", visitor: "참관 버튼" };
+  const ACTION_KEYS = Object.keys(ACTION_LABEL);
+  let statsCache = { logs: [], inquiries: [], members: [] };
+  loaders.stats = async () => {
+    const days = Number($("#statsRange").value) || 30;
+    const since = new Date(Date.now() - days * 86400000).toISOString();
+    const [logs, inquiries, members] = await Promise.all([
+      sb.from("click_logs").select("*").gte("created_at", since).order("created_at", { ascending: false }).limit(5000),
+      sb.from("inquiries").select("kind,journey,created_at").gte("created_at", since),
+      sb.from("members").select("name,company").order("sort_order"),
+    ]);
+    if (!check(logs)) return;
+    const memberNames = (members.data?.length ? members.data : (window.staticMembers || [])).map((m) => m.name);
+    statsCache = { logs: logs.data || [], inquiries: inquiries.data || [], members: memberNames };
+    renderStats(days);
+  };
+  function renderStats(days) {
+    const { logs, inquiries, members } = statsCache;
+    const count = (pred) => logs.filter(pred).length;
+    // 상단 카드
+    $("#statsCards").innerHTML = [...ACTION_KEYS.map((a) => [ACTION_LABEL[a], count((l) => l.action === a)]), ["전체 클릭", logs.length], ["문의 접수", inquiries.length]]
+      .map(([label, n]) => `<div class="stats-card"><b>${n}</b><span>${esc(label)}</span></div>`).join("");
+    // 문의 전환 한 줄
+    const byCh = {};
+    inquiries.forEach((q) => { const k = q.journey?.channel_label || "경로 미상"; byCh[k] = (byCh[k] || 0) + 1; });
+    const chText = Object.entries(byCh).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(" · ");
+    const clicks = count((l) => l.action !== "profile_view");
+    $("#statsInquiries").textContent = `최근 ${days}일: 클릭 ${clicks}건 → 문의 ${inquiries.length}건${clicks ? ` (${Math.round((inquiries.length / clicks) * 1000) / 10}%)` : ""}${chText ? ` · 문의 유입: ${chText}` : ""}`;
+    // 멤버별 표 (전원, 합계순)
+    const rows = members.map((name) => {
+      const mine = logs.filter((l) => l.member === name);
+      const cells = ACTION_KEYS.map((a) => mine.filter((l) => l.action === a).length);
+      return { name, cells, total: mine.length };
+    }).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, "ko"));
+    $("#statsMembers").innerHTML = `<thead><tr><th>멤버</th>${ACTION_KEYS.map((a) => `<th>${ACTION_LABEL[a]}</th>`).join("")}<th>합계</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.name)}</td>${r.cells.map((n) => `<td class="num">${n}</td>`).join("")}<td class="num"><b>${r.total}</b></td></tr>`).join("")}</tbody>`;
+    // 유입 경로 TOP
+    const chan = {}, hosts = {};
+    logs.forEach((l) => { const k = l.channel_label || "경로 미상"; chan[k] = (chan[k] || 0) + 1; if (l.referrer_host) hosts[l.referrer_host] = (hosts[l.referrer_host] || 0) + 1; });
+    const bars = (obj, limit) => { const list = Object.entries(obj).sort((a, b) => b[1] - a[1]).slice(0, limit); const max = list[0]?.[1] || 1; return list.map(([k, n]) => `<div class="stats-bar"><span>${esc(k)}</span><i style="width:${Math.round((n / max) * 100)}%"></i><b>${n}</b></div>`).join("") || '<p class="stats-empty">아직 기록이 없어요.</p>'; };
+    $("#statsChannels").innerHTML = `${bars(chan, 8)}${Object.keys(hosts).length ? `<h4 style="margin:12px 0 6px;font-size:12px;color:#6b7280">리퍼러 사이트</h4>${bars(hosts, 8)}` : ""}`;
+    // 최근 로그
+    const recent = logs.slice(0, 50);
+    $("#statsRecent").innerHTML = recent.length
+      ? `<thead><tr><th>시간</th><th>멤버</th><th>액션</th><th>유입</th><th>기기</th><th>페이지</th></tr></thead><tbody>${recent.map((l) => `<tr><td>${formatDate(l.created_at)}</td><td>${esc(l.member)}</td><td>${ACTION_LABEL[l.action] || esc(l.action)}</td><td>${esc(l.channel_label || "")}</td><td>${l.device === "mobile" ? "모바일" : l.device === "desktop" ? "데스크톱" : ""}</td><td>${esc(l.page || "")}</td></tr>`).join("")}</tbody>`
+      : '<tbody><tr><td class="stats-empty">아직 기록이 없어요. 전문가 찾기에서 명함보기·홈페이지를 누르면 쌓입니다.</td></tr></tbody>';
+  }
+  $("#statsRange").addEventListener("change", loaders.stats);
+  $("#statsCsv").addEventListener("click", () => {
+    const { logs, members } = statsCache;
+    const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const lines = [["멤버", ...ACTION_KEYS.map((a) => ACTION_LABEL[a]), "합계"].map(q).join(",")];
+    members.forEach((name) => { const mine = logs.filter((l) => l.member === name); lines.push([name, ...ACTION_KEYS.map((a) => mine.filter((l) => l.action === a).length), mine.length].map(q).join(",")); });
+    lines.push("", ["시간", "멤버", "액션", "유입", "리퍼러", "기기", "페이지"].map(q).join(","));
+    logs.forEach((l) => lines.push([l.created_at, l.member, ACTION_LABEL[l.action] || l.action, l.channel_label, l.referrer_host, l.device, l.page].map(q).join(",")));
+    const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `choegang-stats-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); URL.revokeObjectURL(a.href);
+  });
+
   // ── 블로그 ─────────────────────────────────────────────
   let posts = [];
   const postForm = $("#postForm");

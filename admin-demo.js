@@ -13,7 +13,7 @@
       { email: "demo@choegang.kr", note: "데모 관리자", created_at: ago(20000) },
       { email: "vice@choegang.kr", note: "부의장", created_at: ago(9000) },
     ],
-    members: [], posts: [], banners: [], schedule: [
+    members: [], posts: [], banners: [], click_logs: [], schedule: [
       { date: "2026-12-30", type: "off", label: "회의없음", note: "연말 휴회" },
       { date: "2026-11-11", type: "online", label: "화상회의", note: null },
     ],
@@ -39,6 +39,16 @@
       body: (p.body || "").replace(/<h2>(.*?)<\/h2>/g, "\n\n## $1\n\n").replace(/<strong>(.*?)<\/strong>/g, "**$1**").replace(/<[^>]+>/g, "").replace(/\n\s*\n\s*/g, "\n\n").trim(),
       is_published: true, created_at: ago(8000 - i),
     }));
+    // 통계 데모: 최근 30일 클릭 200건
+    const actions = ["profile_view", "profile_view", "profile_view", "namecard", "homepage", "contact", "visitor"];
+    const channels = [["naver", "네이버"], ["naver", "네이버"], ["direct", "직접 입력 · 즐겨찾기 · 명함 QR"], ["google", "구글"], ["instagram", "인스타그램"], ["ai", "AI 검색"]];
+    let r = 7;
+    const rand = () => { r = (r * 9301 + 49297) % 233280; return r / 233280; };
+    db.click_logs = Array.from({ length: 200 }, (_, i) => {
+      const m = window.staticMembers[Math.floor(rand() * rand() * window.staticMembers.length)];
+      const [channel, channel_label] = channels[Math.floor(rand() * channels.length)];
+      return { id: `c${i}`, member: m.name, action: actions[Math.floor(rand() * actions.length)], page: "/experts.html", channel, channel_label, referrer_host: channel === "naver" ? "m.search.naver.com" : channel === "google" ? "www.google.com" : "", device: rand() < 0.65 ? "mobile" : "desktop", session: `s${Math.floor(rand() * 90)}`, created_at: ago(Math.floor(rand() * 30 * 24 * 60)) };
+    });
     db.banners = ["assets/images/event-1.jpg", "assets/images/event-4.jpg", "assets/images/event-7.png"].map((url, i) => ({ id: `b${i}`, image_url: url, sort_order: (i + 1) * 10, is_active: true, created_at: ago(7000 - i) }));
   };
 
@@ -49,6 +59,7 @@
     const api = {
       select(_, opts) { countMode = Boolean(opts?.count); head = Boolean(opts?.head); return api; },
       eq(col, val) { filters.push((r) => r[col] === val); return api; },
+      gte(col, val) { filters.push((r) => r[col] >= val); return api; },
       order(col, opts) { orders.push([col, opts?.ascending !== false]); return api; },
       limit() { return api; },
       insert(p) { op = "insert"; payload = Array.isArray(p) ? p : [p]; return api; },

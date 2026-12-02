@@ -364,6 +364,33 @@ const expect = (cond, msg) => { if (!cond) throw new Error(msg); };
   }
 
 
+
+  // ── 클릭 통계 ─────────────────────────────────────────
+  await test("관리자(데모) 통계 탭: 카드 7개·멤버 29행·유입 경로·최근 로그·CSV 버튼", async () => {
+    const page = await open("admin.html?demo");
+    await page.waitForFunction(() => !document.querySelector("#adminApp").hidden, { timeout: 15000 });
+    await page.click('.admin-tabs [data-tab="stats"]');
+    await page.waitForFunction(() => document.querySelectorAll("#statsMembers tbody tr").length >= 29, { timeout: 10000 });
+    const st = await page.evaluate(() => ({ cards: document.querySelectorAll("#statsCards .stats-card").length, rows: document.querySelectorAll("#statsMembers tbody tr").length, ch: document.querySelectorAll("#statsChannels .stats-bar").length, recent: document.querySelectorAll("#statsRecent tbody tr").length, csv: !!document.querySelector("#statsCsv") }));
+    expect(st.cards === 7 && st.rows === 29 && st.ch > 0 && st.recent > 0 && st.csv, JSON.stringify(st));
+    const sum = await page.$$eval("#statsMembers tbody tr td:last-child", (tds) => tds.reduce((a, td) => a + Number(td.textContent), 0));
+    const total = await page.$eval("#statsCards .stats-card:nth-child(6) b", (b) => Number(b.textContent));
+    expect(sum === total, `멤버 합계 ${sum} ≠ 전체 ${total}`);
+    await page.close();
+    return `전체 ${total}`;
+  });
+  await test("클릭 기록 제외: 헤드리스 브라우저에서는 명함보기·홈페이지를 눌러도 click_logs 요청이 나가지 않는다", async () => {
+    const page = await open("experts.html");
+    const posts = [];
+    page.on("request", (r) => { if (/\/rest\/v1\/click_logs/.test(r.url())) posts.push(r.url()); });
+    await page.click('[data-namecard="윤성기"]');
+    await new Promise((r) => setTimeout(r, 800));
+    const ok = await page.evaluate(() => typeof window.track === "function" && !!document.querySelector('[data-track="profile_view"][data-track-member="윤성기"]'));
+    expect(ok, "track 함수/속성 없음");
+    expect(posts.length === 0, `click_logs 요청 ${posts.length}건`);
+    await page.close();
+  });
+
   // ── 모바일 폭(390px) ───────────────────────────────────
   for (const path of ["index.html", "experts.html", "blog/weekly-meeting-20260513/", "visitor.html", "contact.html"]) {
     await test(`모바일 390px: ${path} 가로 스크롤 없음, 본문·버튼 보임`, async () => {

@@ -13,6 +13,7 @@
       link.href = url;
       link.target = "_blank";
       link.rel = "noopener";
+      link.dataset.track = "homepage"; link.dataset.trackMember = name;
     } else {
       link.href = `member/${encodeURIComponent(name)}/`;
       link.textContent = "프로필 보기";
@@ -90,6 +91,7 @@
     namecardButtons.forEach((button) => button.addEventListener("click", () => {
       const member = memberByName.get(button.dataset.namecard);
       if (!member) return;
+      window.track?.("namecard", member.name);
       fill(member);
       dialog.showModal();
     }));

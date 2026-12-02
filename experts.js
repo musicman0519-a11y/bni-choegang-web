@@ -105,6 +105,7 @@
     nameLink.href = `member/${encodeURIComponent(expert.name)}/`;
     nameLink.textContent = expert.name;
     nameLink.title = `${expert.name} 프로필 보기`;
+    nameLink.dataset.track = "profile_view"; nameLink.dataset.trackMember = expert.name;
     name.append(nameLink);
     const company = document.createElement("p");
     company.className = "expert-company";

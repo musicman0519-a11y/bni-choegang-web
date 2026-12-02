@@ -140,8 +140,8 @@
           </div>
         </div>
         <div class="post-member-actions">
-          <a class="primary" href="contact.html">전문가 연결 문의</a>
-          <a href="member/${encodeURIComponent(post.member)}/">챕터 프로필</a>
+          <a class="primary" href="contact.html" data-track="contact" data-track-member="${escapeHtml(post.member)}">전문가 연결 문의</a>
+          <a href="member/${encodeURIComponent(post.member)}/" data-track="profile_view" data-track-member="${escapeHtml(post.member)}">챕터 프로필</a>
         </div>
       </div>` : ""}
       <div class="post-bottom-actions">

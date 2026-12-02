@@ -192,8 +192,8 @@ function postArticle(post) {
           </div>
         </div>
         <div class="post-member-actions">
-          <a class="primary" href="contact.html">전문가 연결 문의</a>
-          <a href="${m ? memberPath(m) : `experts.html?q=${encodeURIComponent(post.member)}`}">챕터 프로필</a>
+          <a class="primary" href="contact.html" data-track="contact" data-track-member="${esc(post.member)}">전문가 연결 문의</a>
+          <a href="${m ? memberPath(m) : `experts.html?q=${encodeURIComponent(post.member)}`}" data-track="profile_view" data-track-member="${esc(post.member)}">챕터 프로필</a>
         </div>
       </div>` : "";
   return `
@@ -273,9 +273,9 @@ function memberArticle(m) {
         <p>BNI 최강챕터는 매주 수요일 아침 고양·일산에서 조찬모임을 엽니다. ${esc(m.name)} ${esc(role)}과 상담이나 협업이 필요하면 협업 문의를 남기거나, 조찬모임에 비지터로 참석해 직접 만나 보세요.</p>
       </div>
       <div class="post-bottom-actions">
-        ${m.homepage ? `<a class="button post-cta-button" href="${esc(m.homepage)}" target="_blank" rel="noopener">홈페이지 · 플레이스</a>` : ""}
-        <a class="button post-outline-button" href="contact.html">전문가 연결 문의</a>
-        <a class="button post-outline-button" href="visitor.html">조찬모임 참석하기</a>
+        ${m.homepage ? `<a class="button post-cta-button" href="${esc(m.homepage)}" target="_blank" rel="noopener" data-track="homepage" data-track-member="${esc(m.name)}">홈페이지 · 플레이스</a>` : ""}
+        <a class="button post-outline-button" href="contact.html" data-track="contact" data-track-member="${esc(m.name)}">전문가 연결 문의</a>
+        <a class="button post-outline-button" href="visitor.html" data-track="visitor" data-track-member="${esc(m.name)}">조찬모임 참석하기</a>
       </div>`;
 }
 const memberPages = [];
@@ -294,10 +294,11 @@ for (const m of members) {
   ])];
   const meta = metaBlock({ title, description, canonical, image: url(memberPhoto(m)), type: "profile", imageAlt: `${m.name} ${role}` });
   let html = injectHead(postTemplate, { title, description, meta, ld });
-  html = html.replace(/<script src="site-data\.js[^>]*data-scripts="[^"]*"><\/script>/, (s) => s.replace(/data-scripts="[^"]*"/, 'data-scripts="journey.js?v=1 experts.js?v=10 app.js?v=16 namecard.js?v=5 menu.js?v=1"'));
+  html = html.replace(/<script src="site-data\.js[^>]*data-scripts="[^"]*"><\/script>/, (s) => s.replace(/data-scripts="[^"]*"/, 'data-scripts="journey.js?v=1 experts.js?v=11 app.js?v=16 namecard.js?v=5 menu.js?v=1"'));
   html = html.replace(/<a class="active" href="blog\.html" aria-current="page">최강챕터 뉴스<\/a>/, '<a href="blog.html">최강챕터 뉴스</a>').replace(/<a href="experts\.html">전문가 찾기<\/a>/, '<a class="active" href="experts.html" aria-current="page">전문가 찾기</a>');
   html = staticShell(html, { base: "../../", postId: "", bodyHtml: memberArticle(m), articleAttrs: ' id="memberPage"' });
   html = html.replace(/href="#main"/g, `href="${pagePath}#main"`);
+  html = html.replace(/<html lang="ko">/, `<html lang="ko" data-member-name="${esc(m.name)}">`);
   memberPages.push(write(`${decodeURIComponent(pagePath)}index.html`, html));
   addUrl(pagePath, { changefreq: "monthly", priority: "0.8" });
 }
