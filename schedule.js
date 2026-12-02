@@ -6,6 +6,8 @@
   // type: "meeting"(조찬회의) · "online"(화상회의) · "off"(회의없음) · "event"(행사)
   // 예) "2026-12-30": { type: "off", label: "회의없음", note: "연말 휴회" },
   const SCHEDULE_OVERRIDES = {
+    "2026-12-11": { type: "event", label: "송년회" },
+    "2026-12-23": { type: "event", label: "BCD" },
   };
   // ──────────────────────────────────────────────────────
 
