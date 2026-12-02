@@ -40,12 +40,43 @@ const expect = (cond, msg) => { if (!cond) throw new Error(msg); };
   });
 
   // ── 전문가 찾기 · 명함 · 홈페이지 링크 ───────────────
-  await test("전문가 찾기: 멤버 카드 29개, 명함보기 버튼 29개", async () => {
+  await test("전문가 찾기: 멤버 카드 수 = 명함보기 버튼 수(20개 이상)", async () => {
     const page = await open("experts.html");
     const n = await count(page, "[data-namecard]");
-    expect(n === 29, `명함보기 버튼 ${n}개`);
+    const cards = await count(page, "#expertGrid .expert-card");
+    expect(n >= 20 && n === cards, `카드 ${cards}개, 명함보기 버튼 ${n}개`); // 멤버 수는 관리자가 바꾸므로 고정하지 않는다
     expect(errors["experts.html"].length === 0, errors["experts.html"].join(" | "));
     await page.close();
+  });
+  await test("등급 리본: 사진 오른쪽 위에 세로로, 직급 배지는 아래 가운데 (전문가 찾기)", async () => {
+    const page = await open("experts.html");
+    const info = await page.evaluate(() => {
+      const box = (el) => el.getBoundingClientRect();
+      const cards = [...document.querySelectorAll("#expertGrid .expert-card")].filter((c) => c.querySelector(".member-ribbon"));
+      const ribbons = cards.map((c) => { const p = box(c.querySelector(".expert-photo")); const r = box(c.querySelector(".member-ribbons")); return { top: Math.round(r.top - p.top), rightGap: Math.round(p.right - r.right), inside: r.bottom < p.bottom, n: c.querySelectorAll(".member-ribbon").length }; });
+      const ranks = [...document.querySelectorAll("#expertGrid .badge-rank")].map((b) => { const p = box(b.closest(".expert-photo")); const r = box(b); return { bottomGap: Math.round(p.bottom - r.bottom), centered: Math.abs((r.left + r.right) / 2 - (p.left + p.right) / 2) < 4 }; });
+      return { ribbons, ranks };
+    });
+    expect(info.ribbons.length >= 1, "등급 리본이 있는 카드가 없음");
+    expect(info.ribbons.every((r) => r.top === 0 && r.rightGap >= 4 && r.rightGap <= 20 && r.inside), "리본 위치: " + JSON.stringify(info.ribbons));
+    expect(info.ranks.length >= 1 && info.ranks.every((r) => r.bottomGap >= 2 && r.bottomGap <= 12 && r.centered), "직급 위치: " + JSON.stringify(info.ranks));
+    await page.close();
+    return `리본 카드 ${info.ribbons.length}, 직급 ${info.ranks.length}`;
+  });
+  await test("홈 골드·그린클럽: 멤버당 카드 1장, 카드마다 리본 1개 이상, 그린라이트 섹션은 GREEN LIGHT 보유자만", async () => {
+    const page = await open("index.html");
+    await page.waitForFunction(() => document.querySelectorAll(".recognition-grid article").length > 0, { timeout: 10000 });
+    const info = await page.evaluate(() => ({
+      names: [...document.querySelectorAll(".recognition-grid article h3")].map((h) => h.textContent),
+      ribbons: [...document.querySelectorAll(".recognition-grid article")].map((a) => a.querySelectorAll(".member-ribbon").length),
+      spotlight: [...document.querySelectorAll(".spotlight-grid article")].map((a) => a.querySelector("h3").textContent),
+      greenLight: [...document.querySelectorAll(".recognition-grid article")].filter((a) => [...a.querySelectorAll(".member-ribbon")].some((r) => r.textContent === "GREEN LIGHT")).map((a) => a.querySelector("h3").textContent),
+    }));
+    expect(new Set(info.names).size === info.names.length, "중복 카드: " + info.names.join(","));
+    expect(info.ribbons.every((n) => n >= 1), "리본 없는 카드: " + info.ribbons.join(","));
+    expect(info.spotlight.length === info.greenLight.length && info.spotlight.every((n) => info.greenLight.includes(n)), `그린라이트 ${info.spotlight.join(",")} vs ${info.greenLight.join(",")}`);
+    await page.close();
+    return `골드그린 ${info.names.length}명, 그린라이트 ${info.spotlight.length}명`;
   });
   await test("명함보기: 윤성기 → 옛 사이트 소개 카드 이미지가 보인다", async () => {
     const page = await open("experts.html");
@@ -205,6 +236,31 @@ const expect = (cond, msg) => { if (!cond) throw new Error(msg); };
   });
 
 
+  await test("관리자(데모): 등급 체크박스 3개, 2개 체크 저장 → 표에 chip 2개, 다시 열면 체크 유지", async () => {
+    const page = await open("admin.html?demo");
+    page.on("dialog", (d) => d.accept());
+    await page.waitForFunction(() => !document.querySelector("#adminApp").hidden, { timeout: 15000 });
+    await page.click('.admin-tabs [data-tab="members"]');
+    await page.waitForFunction(() => document.querySelectorAll("#memberRows > *").length >= 29, { timeout: 10000 });
+    const openEditor = () => page.evaluate(() => { [...document.querySelectorAll("#memberRows tr")].find((r) => r.textContent.includes("박웅희")).querySelector("[data-edit]").click(); });
+    await openEditor();
+    await page.waitForFunction(() => document.querySelector("#memberEditor").open);
+    const boxes = await page.$$eval('#memberForm input[name="grades"]', (els) => els.map((e) => e.value + ":" + e.checked));
+    expect(boxes.length === 3 && boxes[0] === "GOLD CLUB:true", "체크박스: " + boxes.join(","));
+    await page.evaluate(() => document.querySelector('#memberForm input[value="GREEN LIGHT"]').click());
+    await page.evaluate(() => document.querySelector("#memberForm .btn-primary").click());
+    await page.waitForFunction(() => !document.querySelector("#memberEditor").open, { timeout: 10000 });
+    await page.waitForFunction(() => [...document.querySelectorAll("#memberRows tr")].find((r) => r.textContent.includes("박웅희"))?.textContent.includes("GREEN LIGHT"), { timeout: 10000 });
+    const chips = await page.evaluate(() => [...[...document.querySelectorAll("#memberRows tr")].find((r) => r.textContent.includes("박웅희")).querySelectorAll(".chip")].map((c) => c.textContent).filter((t) => /CLUB|LIGHT/.test(t)));
+    await openEditor();
+    await page.waitForFunction(() => document.querySelector("#memberEditor").open);
+    const after = await page.$$eval('#memberForm input[name="grades"]:checked', (els) => els.map((e) => e.value));
+    expect(chips.join("+") === "GOLD CLUB+GREEN LIGHT", "chip: " + chips.join("+"));
+    expect(after.join("+") === "GOLD CLUB+GREEN LIGHT", "다시 연 체크: " + after.join("+"));
+    expect(errors["admin.html?demo"].length === 0, errors["admin.html?demo"].join(" | "));
+    await page.close();
+  });
+
   // ── 정적 글·멤버 페이지 (prerender) ─────────────────
   await test("정적 글 페이지 blog/<id>/: JS 실행 후에도 같은 글, 오류 없음, 뒤로가기·CTA 링크가 루트 기준", async () => {
     const page = await open("blog/weekly-meeting-20260513/");
@@ -327,11 +383,11 @@ const expect = (cond, msg) => { if (!cond) throw new Error(msg); };
     const configured = await probe.evaluate(() => Boolean(window.siteConfigured));
     await probe.close();
     if (configured) {
-      await test("실 DB: 홈이 Supabase 멤버 데이터로 렌더된다(siteMembers 29명 이상, 가져오기 전이면 건너뜀)", async () => {
+      await test("실 DB: 홈이 Supabase 멤버 데이터로 렌더된다(siteMembers 20명 이상, 가져오기 전이면 건너뜀)", async () => {
         const page = await open("index.html");
         const n = await page.evaluate(() => (window.siteMembers || []).length);
         if (n === 0) { await page.close(); results.push(["SKIP", "실 DB: members 표가 비어 있음(관리자 '기존 멤버 가져오기' 전)", ""]); return "표 비어 있음"; }
-        expect(n >= 29, `siteMembers ${n}`);
+        expect(n >= 20, `siteMembers ${n}`); // 관리자가 멤버를 지우거나 숨길 수 있어 정확한 수는 고정하지 않는다
         await page.close();
         return `${n}명`;
       });

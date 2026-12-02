@@ -8,6 +8,7 @@
 - `site-data.js` Supabase 연결 여부 판단과 데이터 로더. 다른 스크립트는 `data-scripts` 속성으로 지연 로드
 - `supabase/schema.sql` 테이블·RLS·Storage 버킷 / `supabase/functions/notify-inquiry/` 문의 알림 Edge Function / `supabase/*_안내.md` 운영자용 설정 안내
 - `assets/images/` 멤버 사진은 `member-<이름>.jpg` 규칙으로 `experts.js` 가 찾음 / `assets/logo-drafts/` 로고 시안
+- 멤버 등급은 배열 `grades`(GOLD CLUB·GREEN CLUB·GREEN LIGHT, 여러 개 가능). `window.memberGrades(m)` 이 옛 `grade` 1개도 배열로 읽음. 화면은 사진 오른쪽 위 세로 리본(`.member-ribbon`), 직급은 사진 아래 배지. DB 는 `members.grades text[]`(2026-12-02 마이그레이션)
 - `docs/plans/` 작업 계획 체크리스트 (`/plan` → `/build` 로 진행)
 - `site.config.json` 사이트 주소·이름·주소·모임시간·페이지별 title/description. **도메인이 바뀌면 `origin` 만 고치고 `npm run build`**
 - `tools/build/prerender.js` 노출 파일 생성기: 정적 페이지 `<head>` 의 `<!-- meta:start/end -->`·`<!-- ld:start/end -->` 블록, `blog/<글id>/index.html`, `member/<이름>/index.html`, `sitemap.xml`, `robots.txt`, `llms.txt`. 생성물은 커밋한다

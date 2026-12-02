@@ -143,6 +143,9 @@ input[type="checkbox"] { width: 18px; min-height: 18px; accent-color: var(--navy
 .form-grid label small { color: var(--muted); font-weight: 500; }
 .form-grid .wide { grid-column: 1 / -1; }
 .form-grid .check { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.form-grid .grade-field { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 8px 10px; border: 1px solid var(--line, #dde3ea); border-radius: 8px; }
+.form-grid .grade-field legend { padding: 0 4px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.form-grid .grade-field legend small { font-weight: 400; }
 .upload-field { display: grid; align-content: start; justify-items: start; gap: 8px; padding: 12px; border: 1px dashed #c9ccd6; border-radius: 10px; }
 .upload-field > span { font-size: 12px; font-weight: 700; }
 .upload-preview { width: 90px; height: 108px; border-radius: 6px; object-fit: cover; object-position: top; background: #eef0f5; }

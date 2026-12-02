@@ -37,7 +37,7 @@
     company: row.title ? `${row.company} · ${row.title}` : row.company,
     description: row.description || "",
     tags: row.tags || [],
-    grade: row.grade || undefined,
+    grades: Array.isArray(row.grades) ? row.grades : row.grade ? [row.grade] : [],
     rank: row.rank || undefined,
     homepage: row.homepage || undefined,
     photo: row.photo_url || undefined,

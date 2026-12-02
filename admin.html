@@ -10,10 +10,10 @@
     <meta http-equiv="Content-Security-Policy" content="default-src &#39;self&#39;; script-src &#39;self&#39; https://cdn.jsdelivr.net; connect-src &#39;self&#39; https://*.supabase.co; img-src &#39;self&#39; data: blob: https:; style-src &#39;self&#39; &#39;unsafe-inline&#39;; font-src &#39;self&#39; data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; media-src &#39;self&#39; https:; object-src &#39;none&#39;; base-uri &#39;self&#39;; form-action &#39;self&#39;" />
     <meta name="robots" content="noindex, nofollow" />
     <!-- meta:end -->
-    <link rel="stylesheet" href="admin.css?v=6" />
+    <link rel="stylesheet" href="admin.css?v=7" />
     <script src="supabase-config.js?v=2"></script>
-    <script src="admin-demo.js?v=2"></script>
-    <script src="site-data.js?v=2" defer data-scripts="journey.js?v=1 track.js?v=1 experts.js?v=11 body-format.js?v=1 blog-data.js?v=2 blog-legacy.js?v=2 admin.js?v=10"></script>
+    <script src="admin-demo.js?v=3"></script>
+    <script src="site-data.js?v=3" defer data-scripts="journey.js?v=1 track.js?v=1 experts.js?v=12 body-format.js?v=1 blog-data.js?v=2 blog-legacy.js?v=2 admin.js?v=11"></script>
   </head>
   <body>
     <!-- 로그인 -->
@@ -195,7 +195,11 @@
           <label>직함<input name="title" maxlength="20" placeholder="대표" /></label>
           <label class="wide">소개 문구<textarea name="description" rows="2" maxlength="200"></textarea></label>
           <label class="wide">키워드 <small>쉼표(,)로 구분 · 첫 번째 키워드가 명함 제목이 됩니다</small><input name="tags" placeholder="반영구문신, 눈썹문신, 헤어문신" /></label>
-          <label>등급<select name="grade"><option value="">없음</option><option>GOLD CLUB</option><option>GREEN CLUB</option><option>GREEN LIGHT</option></select></label>
+          <fieldset class="grade-field"><legend>등급 <small>여러 개 선택 가능</small></legend>
+            <label class="check"><input name="grades" type="checkbox" value="GOLD CLUB" /> GOLD CLUB</label>
+            <label class="check"><input name="grades" type="checkbox" value="GREEN CLUB" /> GREEN CLUB</label>
+            <label class="check"><input name="grades" type="checkbox" value="GREEN LIGHT" /> GREEN LIGHT</label>
+          </fieldset>
           <label>직급 <small>의장단 카드에 표시</small><input name="rank" maxlength="10" placeholder="예: 의장, 부의장, ST" /></label>
           <label class="wide">홈페이지 주소<input name="homepage" type="url" placeholder="https://" /></label>
           <div class="upload-field">

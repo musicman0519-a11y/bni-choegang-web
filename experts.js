@@ -1,14 +1,14 @@
 (() => {
   // 기본 멤버 데이터 (Supabase 에 멤버가 등록되면 그 데이터가 대신 쓰입니다)
   const staticMembers = [
-    { name: "박웅희", category: "Consultant", company: "GW법률사무소 · 대표", description: "상담은 충분히, 소송은 신중히. 재판은 끝까지 함께합니다.", tags: ["법률자문", "민사", "이혼"], grade: "GOLD CLUB", homepage: "https://map.naver.com/p/entry/place/1761511681?placePath=/home?entry=plt&from=map&fromPanelNum=1&additionalHeight=76&timestamp=202601151830&locale=ko&svcName=map_pcv5&searchType=place&lng=127.0114055&lat=37.4912861&c=15.00,0,0,0,dh" },
+    { name: "박웅희", category: "Consultant", company: "GW법률사무소 · 대표", description: "상담은 충분히, 소송은 신중히. 재판은 끝까지 함께합니다.", tags: ["법률자문", "민사", "이혼"], grades: ["GOLD CLUB"], homepage: "https://map.naver.com/p/entry/place/1761511681?placePath=/home?entry=plt&from=map&fromPanelNum=1&additionalHeight=76&timestamp=202601151830&locale=ko&svcName=map_pcv5&searchType=place&lng=127.0114055&lat=37.4912861&c=15.00,0,0,0,dh" },
     { name: "윤성기", category: "Consultant", company: "세무법인아크로 가산점 · 대표", description: "고객의 미래가치와 기업의 성장을 함께하는 세무 파트너입니다.", tags: ["세무컨설팅", "기장대행", "경리대행"], homepage: "https://map.naver.com/p/entry/place/1521837146?placePath=%252Fhome%253Fentry%253Dplt&searchType=place&lng=126.8850987&lat=37.4806948" },
     { name: "박승호", category: "Consultant", company: "법무법인 정윤 · 대표", description: "법률 상담과 사건 관련 문의를 도와드립니다.", tags: ["법률자문", "형사", "소송"] },
-    { name: "송윤석", category: "Medical", company: "레이퀸 피부과 · 대표", description: "여드름, 발톱무좀, 보톡스 등 피부 건강을 진료합니다.", tags: ["피부과", "발톱무좀", "보톡스"], grade: "GREEN CLUB", homepage: "https://map.naver.com/p/entry/place/11635693" },
+    { name: "송윤석", category: "Medical", company: "레이퀸 피부과 · 대표", description: "여드름, 발톱무좀, 보톡스 등 피부 건강을 진료합니다.", tags: ["피부과", "발톱무좀", "보톡스"], grades: ["GREEN CLUB"], homepage: "https://map.naver.com/p/entry/place/11635693" },
     { name: "김경민", category: "Medical", company: "연오재한의원 · 대표", description: "나에게 맞는 선택을 돕는 한의원 진료와 클리닉을 운영합니다.", tags: ["진단 검사센터", "맞춤한약", "질환별 클리닉"], rank: "부의장", homepage: "https://map.naver.com/p/entry/place/1460395350" },
     { name: "변석호", category: "Medical", company: "동그라미치과 · 대표", description: "대학병원 교수 출신 원장이 직접 진료하는 구강 케어.", tags: ["최신장비", "임플란트", "소독"], homepage: "https://map.naver.com/p/entry/place/13326162" },
-    { name: "양정숙", category: "Life event", company: "데시앙 플라워 · 대표", description: "졸업·축하·근조 화환과 꽃바구니를 전국으로 배달합니다.", tags: ["꽃배달", "화환", "꽃바구니"], grade: "GREEN CLUB", homepage: "https://map.naver.com/p/entry/place/1048742164?placePath=%252Fhome%253Fentry%253Dplt&searchType=place&lng=126.7656883&lat=37.6683907" },
-    { name: "최세은", category: "Life event", company: "오티콘보청기 일산센터 · 대표", description: "덴마크 오티콘 보청기 상담과 피팅을 지원합니다.", tags: ["보청기", "피팅", "난청"], grade: "GREEN LIGHT", homepage: "https://map.naver.com/p/entry/place/11709608" },
+    { name: "양정숙", category: "Life event", company: "데시앙 플라워 · 대표", description: "졸업·축하·근조 화환과 꽃바구니를 전국으로 배달합니다.", tags: ["꽃배달", "화환", "꽃바구니"], grades: ["GREEN CLUB"], homepage: "https://map.naver.com/p/entry/place/1048742164?placePath=%252Fhome%253Fentry%253Dplt&searchType=place&lng=126.7656883&lat=37.6683907" },
+    { name: "최세은", category: "Life event", company: "오티콘보청기 일산센터 · 대표", description: "덴마크 오티콘 보청기 상담과 피팅을 지원합니다.", tags: ["보청기", "피팅", "난청"], grades: ["GREEN LIGHT"], homepage: "https://map.naver.com/p/entry/place/11709608" },
     { name: "이재상", category: "Life event", company: "컨티뉴 · 대표", description: "자동차 외형 복원, 덴트와 도색을 전문으로 합니다.", tags: ["차량정비 1급", "덴트", "도색"], homepage: "https://blog.naver.com/continue_77" },
     { name: "이상일", category: "Life event", company: "서준코퍼레이션 · 대표", description: "국산·수입 전 차종 신차와 장기 렌트카를 안내합니다.", tags: ["신차", "리스", "장기렌트카"], homepage: "https://map.naver.com/p/entry/place/1409994249?placePath=/home?entry=plt&from=map&fromPanelNum=1&additionalHeight=76&timestamp=202601152142&locale=ko&svcName=map_pcv5&searchType=place&lng=126.8933828&lat=37.6005540&c=15.00,0,0,0,dh" },
     { name: "이우빈", category: "Life event", company: "기아자동차 · 매니저", description: "차량 선택부터 인도까지 편안한 구매 과정을 안내합니다.", tags: ["기아자동차", "맞춤금융설계", "차량구매"] },
@@ -23,7 +23,7 @@
     { name: "안연원", category: "Social cooperative", company: "사회적협동조합 다시시작 · 대표", description: "천연비누와 야채수, 암환자의 사회 복귀를 지원합니다.", tags: ["사회적협동조합", "암환자 케어", "천연비누"], homepage: "https://www.restartkorea.org" },
     { name: "이경세", category: "Marketing & Photo & IT", company: "이경세 마케팅 연구소 · 대표", description: "온라인 광고와 플레이스 광고를 통한 마케팅을 지원합니다.", tags: ["온라인광고", "플레이스광고", "마케팅"], rank: "의장", homepage: "https://blog.naver.com/lks2311" },
     { name: "박종운", category: "Marketing & Photo & IT", company: "샵에이원 · 대표", description: "광고·홍보에 필요한 인물·제품 사진과 영상을 촬영합니다.", tags: ["사진촬영", "제품사진", "영상"], rank: "ST", homepage: "https://blog.naver.com/flowgraphy27" },
-    { name: "김현영", category: "Architecture & Interior", company: "연합아이디 · 대표", description: "외식 프랜차이즈 상가·백화점·쇼핑몰 인테리어와 원복 공사를 합니다.", tags: ["상업 인테리어", "철거원복공사", "인테리어"], grade: "GREEN LIGHT", homepage: "https://www.yeonhapid.co.kr/" },
+    { name: "김현영", category: "Architecture & Interior", company: "연합아이디 · 대표", description: "외식 프랜차이즈 상가·백화점·쇼핑몰 인테리어와 원복 공사를 합니다.", tags: ["상업 인테리어", "철거원복공사", "인테리어"], grades: ["GREEN LIGHT"], homepage: "https://www.yeonhapid.co.kr/" },
     { name: "정상규", category: "Architecture & Interior", company: "금보이앤씨 · 대표", description: "실내외 사인물과 인테리어 디자인, 조형·철골 구조물을 다룹니다.", tags: ["간판", "사이니지", "인테리어"] },
     { name: "전아름", category: "Architecture & Interior", company: "대림키친 · 대표", description: "업소용 주방 설비와 주방용품을 제공하는 토탈 솔루션 기업입니다.", tags: ["주방설비", "주방용품", "업소용 그릇"] },
     { name: "이영권", category: "Architecture & Interior", company: "조화닷컴 · 대표", description: "조화와 플랜테리어, 조경 관련 상담을 도와드립니다.", tags: ["조화", "플랜테리어", "조경"] },
@@ -36,24 +36,49 @@
   window.chapterMembers = expertDetails;
   window.memberPhoto = (member) => member.photo || `assets/images/member-${member.name}.jpg`;
 
-  // 등급(GOLD CLUB 등)·직급(의장 등) 배지를 사진 아래쪽에 붙입니다. 메인 멤버 목록과 전문가 찾기에서 함께 씁니다.
+  // 등급은 여러 개를 가질 수 있습니다(grades 배열). 옛 데이터의 grade(1개)도 배열로 읽습니다.
+  window.GRADE_ORDER = ["GOLD CLUB", "GREEN CLUB", "GREEN LIGHT"];
+  window.memberGrades = (member) => {
+    const list = Array.isArray(member?.grades) ? member.grades : member?.grade ? [member.grade] : [];
+    const rank = (g) => { const i = window.GRADE_ORDER.indexOf(g); return i < 0 ? 99 : i; };
+    return [...new Set(list.filter(Boolean))].sort((a, b) => rank(a) - rank(b));
+  };
+
+  // 등급(GOLD CLUB 등)은 사진 오른쪽 위에서 내려오는 세로 리본, 직급(의장 등)은 사진 아래 가운데 배지.
+  // 메인 멤버 목록·전문가 찾기·홈 카드에서 함께 씁니다.
+  const gradeClass = (name) => `grade-${name.toLowerCase().replaceAll(" ", "-")}`;
+  const escHtml = (text) => String(text ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  window.gradeRibbonsHtml = (member) => {
+    const grades = window.memberGrades(member);
+    if (!grades.length) return "";
+    return `<span class="member-ribbons" aria-label="등급 ${escHtml(grades.join(", "))}">${grades.map((name) => `<span class="member-ribbon ${gradeClass(name)}">${escHtml(name)}</span>`).join("")}</span>`;
+  };
   window.createMemberBadges = (member) => {
-    if (!member || (!member.grade && !member.rank)) return null;
-    const stack = document.createElement("span");
-    stack.className = "member-badges";
-    if (member.grade) {
-      const grade = document.createElement("span");
-      grade.className = `member-badge grade-${member.grade.toLowerCase().replaceAll(" ", "-")}`;
-      grade.textContent = member.grade;
-      stack.append(grade);
+    const grades = window.memberGrades(member);
+    if (!member || (!grades.length && !member.rank)) return null;
+    const fragment = document.createDocumentFragment();
+    if (grades.length) {
+      const ribbons = document.createElement("span");
+      ribbons.className = "member-ribbons";
+      ribbons.setAttribute("aria-label", `등급 ${grades.join(", ")}`);
+      grades.forEach((name) => {
+        const ribbon = document.createElement("span");
+        ribbon.className = `member-ribbon ${gradeClass(name)}`;
+        ribbon.textContent = name;
+        ribbons.append(ribbon);
+      });
+      fragment.append(ribbons);
     }
     if (member.rank) {
+      const stack = document.createElement("span");
+      stack.className = "member-badges";
       const rank = document.createElement("span");
       rank.className = "member-badge badge-rank";
       rank.textContent = member.rank;
       stack.append(rank);
+      fragment.append(stack);
     }
-    return stack;
+    return fragment;
   };
   if (!document.querySelector("#expertGrid")) return;
 

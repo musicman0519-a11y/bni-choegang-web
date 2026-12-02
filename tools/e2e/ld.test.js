@@ -93,6 +93,21 @@ for (const d of sample(memberDirs, 5)) test(`member/${d}/: JS 없이 소개 300�
   return `${body.length}자, ${types.join(",")}`;
 });
 
+test("member/<이름>/: 등급이 있는 멤버는 등급 전부가 배지로 들어간다", () => {
+  const vm = require("vm");
+  const sandbox = { window: {}, document: { querySelector: () => null, querySelectorAll: () => [], currentScript: null }, console };
+  sandbox.window.window = sandbox.window;
+  vm.createContext(sandbox);
+  vm.runInContext(read("experts.js"), sandbox, { filename: "experts.js" });
+  const graded = sandbox.window.staticMembers.map((m) => [m.name, sandbox.window.memberGrades(m)]).filter(([, g]) => g.length);
+  expect(graded.length >= 1, "등급 멤버 없음");
+  for (const [name, grades] of graded) {
+    const badges = [...read(`member/${name}/index.html`).matchAll(/<span class="blog-badge">([^<]+)<\/span>/g)].map((m) => m[1]);
+    expect(grades.every((g) => badges.includes(g)), `${name}: ${grades.join("+")} vs ${badges.join("+")}`);
+  }
+  return `${graded.length}명`;
+});
+
 // 사이트맵·robots·llms
 test("sitemap.xml: URL 수 = 정적 6 + 글 + 멤버, 모두 origin, lastmod 형식", () => {
   const xml = read("sitemap.xml"); const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);

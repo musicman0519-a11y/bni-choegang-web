@@ -32,7 +32,7 @@ create table if not exists public.members (
   title text not null default '대표',
   description text not null default '',
   tags text[] not null default '{}',
-  grade text,            -- GOLD CLUB / GREEN CLUB / GREEN LIGHT
+  grades text[] not null default '{}' check (grades <@ array['GOLD CLUB', 'GREEN CLUB', 'GREEN LIGHT']::text[]),  -- 등급 여러 개 (2026-12-02, migrations/2026-12-02-member-grades.sql)
   rank text,             -- 의장 / 부의장 / ST 등
   homepage text,
   photo_url text,

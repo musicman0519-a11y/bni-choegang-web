@@ -262,6 +262,8 @@
   let members = [];
   const memberForm = $("#memberForm");
   const mf = memberForm.elements; // 입력칸은 elements 로 접근 (form.name, form.title, form.id 는 폼 자체 속성이라 충돌)
+  // 등급은 배열(grades). SQL 실행 전의 옛 행(grade 1개)도 배열로 읽는다
+  const gradesOf = (m) => (Array.isArray(m?.grades) ? m.grades : m?.grade ? [m.grade] : []);
   mf.category.innerHTML = CATEGORIES.map((c) => `<option>${esc(c)}</option>`).join("");
   const photoOf = (row) => row.photo_url || `assets/images/member-${row.name}.jpg`;
 
@@ -282,7 +284,7 @@
         <td><strong>${esc(m.name)}</strong></td>
         <td>${esc(m.company)}${m.title ? ` · ${esc(m.title)}` : ""}</td>
         <td>${esc(m.category)}</td>
-        <td>${m.grade ? `<span class="chip">${esc(m.grade)}</span>` : ""}${m.rank ? `<span class="chip chip-navy">${esc(m.rank)}</span>` : ""}</td>
+        <td>${gradesOf(m).map((g) => `<span class="chip">${esc(g)}</span>`).join("")}${m.rank ? `<span class="chip chip-navy">${esc(m.rank)}</span>` : ""}</td>
         <td>${m.namecard_url ? '<span class="chip chip-ok">명함</span>' : '<span class="chip chip-off">명함 없음</span>'}${m.homepage ? `<a class="chip chip-ok" href="${esc(m.homepage)}" target="_blank" rel="noopener">홈페이지</a>` : '<span class="chip chip-off">링크 없음</span>'}</td>
         <td>${m.is_active ? "공개" : '<span class="muted">숨김</span>'}</td>
         <td><button class="btn btn-line btn-sm" type="button" data-edit="${m.id}">수정</button></td>
@@ -301,9 +303,11 @@
     $("#memberEditorTitle").textContent = row ? `${row.name} 수정` : "멤버 추가";
     $("#deleteMemberButton").hidden = !row;
     const value = row || { category: CATEGORIES[0], title: "대표", sort_order: 100, is_active: true };
-    ["name", "category", "company", "title", "description", "grade", "rank", "homepage", "sort_order"].forEach((key) => {
+    ["name", "category", "company", "title", "description", "rank", "homepage", "sort_order"].forEach((key) => {
       mf[key].value = value[key] ?? "";
     });
+    const grades = gradesOf(value);
+    [...mf.grades].forEach((box) => { box.checked = grades.includes(box.value); });
     mf.tags.value = (value.tags || []).join(", ");
     mf.is_active.checked = value.is_active !== false;
     const photo = $("#memberPhotoPreview");
@@ -347,7 +351,7 @@
         title: mf.title.value.trim(),
         description: mf.description.value.trim(),
         tags: mf.tags.value.split(",").map((t) => t.trim()).filter(Boolean),
-        grade: mf.grade.value || null,
+        grades: [...mf.grades].filter((box) => box.checked).map((box) => box.value),
         rank: mf.rank.value.trim() || null,
         homepage: mf.homepage.value.trim() || null,
         sort_order: Number(mf.sort_order.value) || 100,
@@ -381,7 +385,7 @@
       const [company, title] = m.company.split(" · ");
       return {
         name: m.name, category: m.category, company: company || "", title: title || "", description: m.description || "",
-        tags: m.tags || [], grade: m.grade || null, rank: m.rank || null, homepage: m.homepage || null,
+        tags: m.tags || [], grades: gradesOf(m), rank: m.rank || null, homepage: m.homepage || null,
         photo_url: `assets/images/member-${m.name}.jpg`, sort_order: (index + 1) * 10, is_active: true,
       };
     });

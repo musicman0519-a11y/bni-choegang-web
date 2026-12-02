@@ -249,7 +249,7 @@ function memberArticle(m) {
   const { company, role } = splitCompany(m);
   const card = namecardOf(m);
   const related = posts.filter((p) => p.member === m.name);
-  const badges = [m.grade, m.rank].filter(Boolean).map((b) => `<span class="blog-badge">${esc(b)}</span>`).join(" ");
+  const badges = [...sandbox.window.memberGrades(m), m.rank].filter(Boolean).map((b) => `<span class="blog-badge">${esc(b)}</span>`).join(" ");
   return `
       <a class="post-back" href="experts.html">← 전문가 찾기</a>
       <h1 class="post-title">${esc(company)} ${esc(m.name)} ${esc(role)}</h1>
@@ -294,7 +294,7 @@ for (const m of members) {
   ])];
   const meta = metaBlock({ title, description, canonical, image: url(memberPhoto(m)), type: "profile", imageAlt: `${m.name} ${role}` });
   let html = injectHead(postTemplate, { title, description, meta, ld });
-  html = html.replace(/<script src="site-data\.js[^>]*data-scripts="[^"]*"><\/script>/, (s) => s.replace(/data-scripts="[^"]*"/, 'data-scripts="journey.js?v=1 experts.js?v=11 app.js?v=16 namecard.js?v=5 menu.js?v=1"'));
+  html = html.replace(/<script src="site-data\.js[^>]*data-scripts="[^"]*"><\/script>/, (s) => s.replace(/data-scripts="[^"]*"/, 'data-scripts="journey.js?v=1 experts.js?v=12 app.js?v=17 namecard.js?v=5 menu.js?v=1"'));
   html = html.replace(/<a class="active" href="blog\.html" aria-current="page">최강챕터 뉴스<\/a>/, '<a href="blog.html">최강챕터 뉴스</a>').replace(/<a href="experts\.html">전문가 찾기<\/a>/, '<a class="active" href="experts.html" aria-current="page">전문가 찾기</a>');
   html = staticShell(html, { base: "../../", postId: "", bodyHtml: memberArticle(m), articleAttrs: ' id="memberPage"' });
   html = html.replace(/href="#main"/g, `href="${pagePath}#main"`);

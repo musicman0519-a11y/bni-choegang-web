@@ -31,7 +31,7 @@
     seeded = true;
     db.members = window.staticMembers.map((m, i) => {
       const [company, title] = m.company.split(" · ");
-      return { id: `m${i}`, name: m.name, category: m.category, company: company || "", title: title || "", description: m.description, tags: m.tags, grade: m.grade || null, rank: m.rank || null, homepage: null, photo_url: `assets/images/member-${m.name}.jpg`, namecard_url: null, sort_order: (i + 1) * 10, is_active: true, created_at: ago(9000 - i) };
+      return { id: `m${i}`, name: m.name, category: m.category, company: company || "", title: title || "", description: m.description, tags: m.tags, grades: Array.isArray(m.grades) ? m.grades : m.grade ? [m.grade] : [], rank: m.rank || null, homepage: null, photo_url: `assets/images/member-${m.name}.jpg`, namecard_url: null, sort_order: (i + 1) * 10, is_active: true, created_at: ago(9000 - i) };
     });
     db.posts = (window.staticPosts || []).map((p, i) => ({
       id: p.id, category: p.category, badge: p.badge, title: p.title, member: p.member, role: p.role, company: p.company, date: p.date, published_at: p.publishedAt || null,

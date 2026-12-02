@@ -4,13 +4,13 @@
   const chapterMembers = window.chapterMembers || [];
 
   const esc = (text) => String(text ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const gradeClass = { "GOLD CLUB": "grade-gold", "GREEN CLUB": "grade-green", "GREEN LIGHT": "grade-green-light" };
-  const gradeOrder = ["GOLD CLUB", "GREEN CLUB", "GREEN LIGHT"];
+  const grades = (member) => window.memberGrades?.(member) || [];
+  const gradeOrder = window.GRADE_ORDER || ["GOLD CLUB", "GREEN CLUB", "GREEN LIGHT"];
   const rankOrder = ["의장", "부의장", "ST"];
   const orderOf = (list, value) => (list.indexOf(value) + 1) || 99;
   const cardActions = (member) => `<div class="card-actions"><button class="card-btn-soft" type="button" data-namecard="${esc(member.name)}">명함보기</button><a class="card-btn-line" href="#" data-homepage="${esc(member.name)}">홈페이지 <span aria-hidden="true">→</span></a></div>`;
   const showcaseInfo = (member) => `<div class="showcase-info"><span class="showcase-category">${esc(member.category)}</span><h3>${esc(member.name)}</h3><p class="showcase-company">${esc(member.company)}</p><div class="showcase-tags">${member.tags.map((tag) => `<span>${esc(tag)}</span>`).join("")}</div><p class="showcase-description">${esc(member.description)}</p>${cardActions(member)}</div>`;
-  const gradeBadge = (member) => (member.grade ? `<span class="showcase-grade ${gradeClass[member.grade] || ""}">${esc(member.grade)}</span>` : "");
+  const gradeBadge = (member) => window.gradeRibbonsHtml?.(member) || "";
   const fillSection = (selector, items, render) => {
     const grid = document.querySelector(selector);
     if (!grid) return;
@@ -22,11 +22,11 @@
     chapterMembers.filter((member) => member.rank).sort((a, b) => orderOf(rankOrder, a.rank) - orderOf(rankOrder, b.rank)),
     (member) => `<article class="showcase-card leadership-card"><div class="showcase-photo"><img src="${esc(window.memberPhoto(member))}" alt="${esc(member.name)} ${esc(member.rank)}" loading="lazy" /><span class="showcase-bni" aria-label="BNI 멤버">BNI</span><span class="showcase-leader">리더</span>${gradeBadge(member)}<span class="showcase-rank">${esc(member.rank)}</span></div>${showcaseInfo(member)}</article>`);
   fillSection(".spotlight-grid",
-    chapterMembers.filter((member) => member.grade === "GREEN LIGHT"),
+    chapterMembers.filter((member) => grades(member).includes("GREEN LIGHT")),
     (member) => `<article class="spotlight-card"><img src="${esc(window.memberPhoto(member))}" alt="${esc(member.name)}" loading="lazy" /><div><span>GREEN LIGHT</span><h3>${esc(member.name)}</h3></div></article>`);
   fillSection(".recognition-grid",
-    chapterMembers.filter((member) => member.grade).sort((a, b) => orderOf(gradeOrder, a.grade) - orderOf(gradeOrder, b.grade)),
-    (member) => `<article class="showcase-card recognition-card"><div class="showcase-photo"><img src="${esc(window.memberPhoto(member))}" alt="${esc(member.name)} ${esc(member.grade)}" loading="lazy" /><span class="showcase-bni" aria-label="BNI 멤버">BNI</span>${gradeBadge(member)}</div>${showcaseInfo(member)}</article>`);
+    chapterMembers.filter((member) => grades(member).length).sort((a, b) => orderOf(gradeOrder, grades(a)[0]) - orderOf(gradeOrder, grades(b)[0])),
+    (member) => `<article class="showcase-card recognition-card"><div class="showcase-photo"><img src="${esc(window.memberPhoto(member))}" alt="${esc(member.name)} ${esc(grades(member).join(" "))}" loading="lazy" /><span class="showcase-bni" aria-label="BNI 멤버">BNI</span>${gradeBadge(member)}</div>${showcaseInfo(member)}</article>`);
 
   // 메인 배너 사진: 어드민에서 등록한 사진이 있으면 교체
   const heroSlidesBox = document.querySelector(".hero-slides");
