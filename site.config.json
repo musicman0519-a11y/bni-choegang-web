@@ -2,7 +2,7 @@
   "origin": "https://choegang.co.kr",
   "name": "BNI 고양지역 최강챕터",
   "shortName": "BNI 최강챕터",
-  "description": "고양·일산 비즈니스 조찬 네트워크 BNI 최강챕터. 업종별 전문가 29명이 매주 수요일 아침 킨텍스 인근에서 만나 소개·추천·협업합니다. 비지터 참관 신청 안내.",
+  "description": "BNI 고양챕터를 찾으신다면 최강챕터. 고양·일산 비즈니스 조찬 네트워크로 업종별 전문가 29명이 매주 수요일 아침 킨텍스 인근에서 만나 소개·추천·협업합니다.",
   "locale": "ko_KR",
   "ogImage": "assets/images/og-image.jpg",
   "logo": "assets/images/main-logo.png",
@@ -39,8 +39,8 @@
       "priority": "1.0",
       "changefreq": "weekly",
       "ld": "home",
-      "title": "BNI 고양지역 최강챕터 | 조찬모임 고양·일산",
-      "description": "고양·일산 비즈니스 조찬 네트워크 BNI 최강챕터. 업종별 전문가 29명이 매주 수요일 아침 모여 소개·추천·협업합니다. 비지터 참관 신청과 업종별 전문가 찾기 안내."
+      "title": "BNI 고양지역 최강챕터 | BNI 고양챕터 조찬모임 고양·일산",
+      "description": "BNI 고양챕터를 찾으신다면 최강챕터. 고양·일산 비즈니스 조찬 네트워크로, 업종별 전문가 29명이 매주 수요일 아침 모여 소개·추천·협업합니다. 비지터 참관 신청과 전문가 찾기 안내."
     },
     {
       "path": "experts.html",
@@ -60,7 +60,7 @@
       "ld": "visitor",
       "crumb": "참관 신청",
       "title": "BNI 조찬모임 비지터 참관 신청 | 고양·일산 최강챕터",
-      "description": "매주 수요일 오전 6:30 킨텍스 인근에서 열리는 BNI 최강챕터 조찬모임에 비지터로 참석해 보세요. 일시·장소·준비물 안내와 참관 신청."
+      "description": "BNI 고양챕터(최강챕터) 조찬모임에 비지터로 참석해 보세요. 매주 수요일 오전 6:30 킨텍스 인근. 일시·장소·준비물 안내와 참관 신청."
     },
     {
       "path": "contact.html",
@@ -79,7 +79,7 @@
       "changefreq": "monthly",
       "ld": "page",
       "crumb": "BNI 소개",
-      "title": "BNI 소개, 최강챕터는 어떤 모임인가요 | BNI 최강챕터",
+      "title": "BNI 소개, 최강챕터는 어떤 고양챕터인가요 | BNI 최강챕터",
       "description": "BNI(Business Network International)와 Givers Gain 철학, BNI 시스템, 고양·일산 최강챕터의 운영 방식과 참여 방법을 소개합니다."
     },
     {
@@ -116,5 +116,10 @@
     "naver": "250fa6d332b57fee67a7a70a45f04b57f8460717",
     "google": ""
   },
-  "csp": "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; connect-src 'self' https://*.supabase.co; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; media-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'"
+  "csp": "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; connect-src 'self' https://*.supabase.co; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; media-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'",
+  "rss": {
+    "path": "rss.xml",
+    "title": "BNI 최강챕터 뉴스",
+    "limit": 50
+  }
 }
