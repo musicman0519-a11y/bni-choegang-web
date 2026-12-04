@@ -1,0 +1,31 @@
+{
+  "season": "2026–27 SEASON",
+  "title": "이번 시즌 피처 프레젠테이션",
+  "subtitle": "매주 수요일 오전 6:30 · 1인 10분 집중 소개",
+  "stats": [
+    { "value": "14", "unit": "명", "label": "PRESENTERS" },
+    { "value": "11.11", "unit": "", "label": "SEASON OPEN" },
+    { "value": "02.24", "unit": "", "label": "SEASON FINALE" },
+    { "value": "10", "unit": "분", "label": "ONE DEEP DIVE" }
+  ],
+  "notes": [
+    "12.09 피처 발표 쉬어갑니다",
+    "12.23 BCD · 피처 발표 없음"
+  ],
+  "presenters": [
+    { "date": "11.11", "name": "박종운", "team": "II",  "company": "샵에이원",           "field": "광고 사진·영상 촬영" },
+    { "date": "11.18", "name": "정영현", "team": "VI",  "company": "노인장기요양 방문요양", "field": "장기요양 1~5등급" },
+    { "date": "11.25", "name": "송윤석", "team": "V",   "company": "레이퀸 피부과",        "field": "여드름·탈모·보톡스" },
+    { "date": "12.02", "name": "김현영", "team": "I",   "company": "연합아이디",          "field": "상업 인테리어·철거원복" },
+    { "date": "12.16", "name": "이병길", "team": "III", "company": "인카금융서비스",        "field": "법인컨설팅·보장 설계" },
+    { "date": "12.30", "name": "윤성기", "team": "III", "company": "세무법인아크로 가산점",  "field": "세무컨설팅·기장·경리" },
+    { "date": "01.06", "name": "박웅희", "team": "III", "company": "GW법률사무소",         "field": "변호사·민사·이혼" },
+    { "date": "01.13", "name": "박승호", "team": "III", "company": "법무법인 정윤",         "field": "변호사·형사·소송" },
+    { "date": "01.20", "name": "김태영", "team": "V",   "company": "살롱드수",            "field": "맞춤형 헤어 스타일링" },
+    { "date": "01.27", "name": "김희심", "team": "III", "company": "고양축산농협",          "field": "개인·법인 대출·예적금" },
+    { "date": "02.03", "name": "변석호", "team": "V",   "company": "동그라미치과",          "field": "임플란트·구강케어" },
+    { "date": "02.10", "name": "강범수", "team": "IV",  "company": "인카금융서비스",        "field": "대물·화재보험" },
+    { "date": "02.17", "name": "전아름", "team": "I",   "company": "대림키친",            "field": "업소용 주방설비·그릇" },
+    { "date": "02.24", "name": "이상일", "team": "IV",  "company": "서준코퍼레이션",        "field": "신차·리스·장기렌트" }
+  ]
+}

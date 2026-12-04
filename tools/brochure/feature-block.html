@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>브로슈어 4쪽 피처 발표 구역</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="feature-block.css">
+</head>
+<body>
+<section class="block" id="block">
+  <header class="head">
+    <div>
+      <p class="eyebrow">FEATURE PRESENTATION · <span id="season"></span></p>
+      <h1 class="title" id="title"></h1>
+    </div>
+    <p class="subtitle" id="subtitle"></p>
+  </header>
+  <div class="stats" id="stats"></div>
+  <div class="rows" id="rows"></div>
+</section>
+<script>
+// render.js 가 feature-data.json 을 읽어 window.renderBlock(data) 로 넘긴다.
+window.renderBlock = (data) => {
+  document.querySelector("#season").textContent = data.season;
+  document.querySelector("#title").textContent = data.title;
+  document.querySelector("#subtitle").textContent = data.subtitle;
+  document.querySelector("#stats").innerHTML = data.stats.map((s) => `
+    <div class="stat">
+      <p class="stat-value">${s.value}${s.unit ? `<span class="stat-unit">${s.unit}</span>` : ""}</p>
+      <p class="stat-label">${s.label}</p>
+    </div>`).join("");
+  const perRow = 5;
+  const rows = [];
+  for (let i = 0; i < data.presenters.length; i += perRow) rows.push(data.presenters.slice(i, i + perRow));
+  const card = (p, index) => `
+    <article class="card">
+      <p class="date"><span class="no">${String(index + 1).padStart(2, "0")}</span> <span class="day">${p.date}</span> <span class="wed">WED</span></p>
+      <div class="photo"><img src="../../assets/images/member-${p.name}.jpg" alt=""></div>
+      <p class="name">${p.name} <span class="team">${p.team}</span></p>
+      <p class="company">${p.company}</p>
+      <p class="field">${p.field}</p>
+    </article>`;
+  const divider = (i) => {
+    const text = i === 0 && data.notes.length ? data.notes.join(" · ") : "";
+    return `<div class="divider${text ? " has-note" : ""}">${text ? `<span class="diamond"></span><span class="note">${text}</span><span class="diamond"></span>` : ""}</div>`;
+  };
+  document.querySelector("#rows").innerHTML = rows.map((row, i) => `
+    ${i ? divider(i - 1) : ""}
+    <div class="row">${row.map((p, j) => card(p, i * perRow + j)).join("")}</div>`).join("");
+};
+</script>
+</body>
+</html>

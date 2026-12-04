@@ -16,6 +16,7 @@
 - `track.js` 멤버 클릭 기록(`click_logs` 표): 전문가 찾기·멤버 페이지·글의 멤버 버튼(프로필 조회·명함·홈페이지·문의·참관). `data-track`/`data-track-member` 속성 또는 `window.track()`. `?journey=off`·헤드리스·봇은 기록 안 함. 관리자 "통계" 탭이 최근 90일을 브라우저에서 집계
 - `body-format.js` 글 본문 서식 공용 모듈: `formatBody`(텍스트→HTML: 빈 줄 문단, `##`/`###` 소제목, `- ` 목록, `**굵게**`)와 `htmlToText`(HTML→텍스트). blog.js·admin.js 가 `window.formatBody/htmlToText` 로 씀. DB 의 `posts.body` 는 이 텍스트 형식으로 저장
 - `blog-legacy.js` 옛 홈페이지 글 44건(자동 생성, 직접 수정 금지). 원본은 `E:\projects\_backup\bni_clean`, 재생성은 `tools/import-legacy/convert-posts.py`
+- `tools/brochure/` 인쇄용 브로슈어 4쪽 피처 발표 일정 재생성(`npm run brochure`). 일정은 `feature-data.json` 만 고침. 원본·완성 PDF 는 `E:\projects\_backuprochure\`(전화번호가 있어 저장소에 넣지 않음), 설명은 `tools/brochure/README.md`
 - `tools/e2e/` 테스트 5종: `track.test.js`(클릭 기록 규칙), `journey.test.js`(여정 로직), `format-body.test.js`(본문 왕복, 파일만), `ld.test.js`(메타·JSON-LD·사이트맵·llms, 파일만), `site.test.js <주소>`(puppeteer-core + 설치된 Chrome, 실 DB 케이스는 연결 시에만). `npm test`(로컬 4종) / `npm run test:public`(도메인)
 - `.github/workflows/keepalive.yml` Supabase 정지 방지 핑(월·목) / `backup.yml` 공개 표 4개 JSON 백업(월요일, artifact 90일. 문의는 제외)
 - `supabase/migrations/*.sql` 이미 만든 DB 에 추가로 실행한 SQL(security 제약·mfa 강제·retention 90일 정리·webhook 트리거·click-logs 통계 표). 새 프로젝트는 schema.sql 뒤에 순서대로 실행. `webhook.sql` 은 함수 주소·WEBHOOK_SECRET 자리표시자를 채워서 실행(채운 버전은 커밋하지 않음)
