@@ -118,6 +118,19 @@ def patch_page2(src, out):
     page.insert_text(pymupdf.Point(76, top_pt + 20), f"{data['eyebrow']} {data['title']} {words}", fontsize=4, fontname="korea", render_mode=3)
 
 
+def patch_page1(src, out):
+    """1쪽 오른쪽 위 'ISSUE 2026 · 10' 과 밑줄을 지운다(2026-12-04 사용자 요청). 테두리 선은 남긴다."""
+    page = out[0]
+    base = page_image(src, src[0])
+    box = (1870, 125, 2250, 295)  # 글자·밑줄 범위, 이중 테두리(x 2295~, y ~85) 안쪽
+    navy = tuple(int(v) for v in np.asarray(base)[400, 1900])
+    patch = Image.new("RGB", (box[2] - box[0], box[3] - box[1]), navy)
+    rect = pymupdf.Rect(box[0] / PX, box[1] / PX, box[2] / PX, box[3] / PX)
+    page.add_redact_annot(rect)  # 보이지 않는 글자층(ISSUE 2026 · 10)도 제거
+    page.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE)
+    page.insert_image(rect, stream=jpeg_bytes(patch, 95))
+
+
 def main():
     if not SRC.exists():
         sys.exit(f"원본 PDF 가 없습니다: {SRC}")
@@ -127,6 +140,7 @@ def main():
     src = pymupdf.open(SRC)
     out = pymupdf.open()
     out.insert_pdf(src, from_page=0, to_page=2)
+    patch_page1(src, out)
     patch_page2(src, out)
     page4 = build_page4(src)
     new_page = out.new_page(width=src[3].rect.width, height=src[3].rect.height)
