@@ -46,6 +46,8 @@ const posts = sandbox.window.staticPosts;
 const memberByName = new Map(members.map((m) => [m.name, m]));
 const splitCompany = (m) => { const [company, role] = String(m.company).split(" · "); return { company, role: role || "" }; };
 const memberPhoto = (m) => `assets/images/member-${m.name}.jpg`;
+const PHOTO_VERSION = 2; // experts.js 의 PHOTO_VERSION 과 같이 올린다 (화면 <img> 에만 붙이고 meta·JSON-LD 주소는 그대로)
+const memberPhotoSrc = (m) => `${memberPhoto(m)}?v=${PHOTO_VERSION}`;
 const namecardOf = (m) => (exists(`assets/images/namecard-${m.name}.jpg`) ? `assets/images/namecard-${m.name}.jpg` : "");
 const memberPath = (m) => `member/${encodeURIComponent(m.name)}/`;
 const postPath = (p) => `blog/${encodeURIComponent(p.id)}/`;
@@ -172,7 +174,7 @@ function postArticle(post) {
   const body = post.body || `<p>${esc(m?.description || "")}</p>`;
   const memberBox = post.member ? `
       <div class="post-profile">
-        <img src="${memberPhoto(m || { name: post.member })}" alt="${esc(post.member)}" />
+        <img src="${memberPhotoSrc(m || { name: post.member })}" alt="${esc(post.member)}" />
         <div>
           <span>BNI 최강챕터 공인 비즈니스 마스터</span>
           <strong>${esc(post.company)} ${esc(post.member)} ${esc(post.role)}</strong>
@@ -183,7 +185,7 @@ function postArticle(post) {
       <p class="post-member-label">이 글의 멤버</p>
       <div class="post-member">
         <div class="post-member-info">
-          <img src="${memberPhoto(m || { name: post.member })}" alt="" />
+          <img src="${memberPhotoSrc(m || { name: post.member })}" alt="" />
           <div>
             ${post.region ? `<span class="post-member-region">${esc(post.region)}</span>` : ""}
             <strong>${esc(post.member)}</strong>
@@ -255,7 +257,7 @@ function memberArticle(m) {
       <h1 class="post-title">${esc(company)} ${esc(m.name)} ${esc(role)}</h1>
       <p class="post-date">${esc(m.category)} · BNI 최강챕터 멤버${badges ? " · " + badges : ""}</p>
       <div class="post-profile">
-        <img src="${memberPhoto(m)}" alt="${esc(m.name)} ${esc(role)} 프로필 사진" />
+        <img src="${memberPhotoSrc(m)}" alt="${esc(m.name)} ${esc(role)} 프로필 사진" />
         <div>
           <span>BNI 최강챕터 공인 비즈니스 마스터</span>
           <strong>${esc(company)} ${esc(m.name)} ${esc(role)}</strong>
@@ -294,7 +296,7 @@ for (const m of members) {
   ])];
   const meta = metaBlock({ title, description, canonical, image: url(memberPhoto(m)), type: "profile", imageAlt: `${m.name} ${role}` });
   let html = injectHead(postTemplate, { title, description, meta, ld });
-  html = html.replace(/<script src="site-data\.js[^>]*data-scripts="[^"]*"><\/script>/, (s) => s.replace(/data-scripts="[^"]*"/, 'data-scripts="journey.js?v=1 experts.js?v=12 app.js?v=17 namecard.js?v=5 menu.js?v=1"'));
+  html = html.replace(/<script src="site-data\.js[^>]*data-scripts="[^"]*"><\/script>/, (s) => s.replace(/data-scripts="[^"]*"/, 'data-scripts="journey.js?v=1 experts.js?v=13 app.js?v=17 namecard.js?v=5 menu.js?v=1"'));
   html = html.replace(/<a class="active" href="blog\.html" aria-current="page">최강챕터 뉴스<\/a>/, '<a href="blog.html">최강챕터 뉴스</a>').replace(/<a href="experts\.html">전문가 찾기<\/a>/, '<a class="active" href="experts.html" aria-current="page">전문가 찾기</a>');
   html = staticShell(html, { base: "../../", postId: "", bodyHtml: memberArticle(m), articleAttrs: ' id="memberPage"' });
   html = html.replace(/href="#main"/g, `href="${pagePath}#main"`);

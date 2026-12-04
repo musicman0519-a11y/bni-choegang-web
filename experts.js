@@ -35,7 +35,12 @@
   window.staticMembers = staticMembers;
   const expertDetails = window.siteMembers || staticMembers;
   window.chapterMembers = expertDetails;
-  window.memberPhoto = (member) => member.photo || `assets/images/member-${member.name}.jpg`;
+  // 사진을 바꾸면 PHOTO_VERSION 을 올린다 → 브라우저·CDN 이 옛 사진을 계속 보여주는 일을 막는다 (저장소 안 사진에만 붙임)
+  const PHOTO_VERSION = 2;
+  window.memberPhoto = (member) => {
+    const path = member.photo || `assets/images/member-${member.name}.jpg`;
+    return /^assets\//.test(path) ? `${path}?v=${PHOTO_VERSION}` : path;
+  };
 
   // 등급은 여러 개를 가질 수 있습니다(grades 배열). 옛 데이터의 grade(1개)도 배열로 읽습니다.
   window.GRADE_ORDER = ["GOLD CLUB", "GREEN CLUB", "GREEN LIGHT"];
