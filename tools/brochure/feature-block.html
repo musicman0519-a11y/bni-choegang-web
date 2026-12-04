@@ -16,6 +16,7 @@
     <p class="subtitle" id="subtitle"></p>
   </header>
   <div class="stats" id="stats"></div>
+  <p class="notes" id="notes"></p>
   <div class="rows" id="rows"></div>
 </section>
 <script>
@@ -29,6 +30,9 @@ window.renderBlock = (data) => {
       <p class="stat-value">${s.value}${s.unit ? `<span class="stat-unit">${s.unit}</span>` : ""}</p>
       <p class="stat-label">${s.label}</p>
     </div>`).join("");
+  const notes = document.querySelector("#notes");
+  notes.innerHTML = data.notes.length ? `<span class="diamond"></span><span>${data.notes.join(" · ")}</span><span class="diamond"></span>` : "";
+  notes.hidden = !data.notes.length;
   const perRow = 5;
   const rows = [];
   for (let i = 0; i < data.presenters.length; i += perRow) rows.push(data.presenters.slice(i, i + perRow));
@@ -40,12 +44,8 @@ window.renderBlock = (data) => {
       <p class="company">${p.company}</p>
       <p class="field">${p.field}</p>
     </article>`;
-  const divider = (i) => {
-    const text = i === 0 && data.notes.length ? data.notes.join(" · ") : "";
-    return `<div class="divider${text ? " has-note" : ""}">${text ? `<span class="diamond"></span><span class="note">${text}</span><span class="diamond"></span>` : ""}</div>`;
-  };
   document.querySelector("#rows").innerHTML = rows.map((row, i) => `
-    ${i ? divider(i - 1) : ""}
+    ${i ? '<div class="divider"></div>' : ""}
     <div class="row">${row.map((p, j) => card(p, i * perRow + j)).join("")}</div>`).join("");
 };
 </script>

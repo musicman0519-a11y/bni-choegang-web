@@ -1,49 +1,142 @@
-# 원본 브로슈어 4쪽 그림 위에 render.js 가 만든 구역 PNG 를 덮고 새 PDF 를 만든다.
-# 실행: python tools/brochure/compose.py
+# 원본 브로슈어 그림 위에 render.js 가 만든 구역 PNG 와 작은 글자 수정을 덮어 새 PDF 를 만든다.
+# 실행: python tools/brochure/compose.py   (먼저 node tools/brochure/render.js)
 # 원본 PDF 는 저장소 밖(E:\projects\_backup\brochure\)에 둔다. 2~3쪽에 멤버 전화번호가 있어 공개 저장소에 넣지 않는다.
 import io
+import json
 import sys
 from pathlib import Path
 
+import numpy as np
 import pymupdf
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent
+OUT_DIR = HERE / "out"
 BACKUP = Path(r"E:\projects\_backup\brochure")
 SRC = BACKUP / "원본_2026-11-09_피처발표판.pdf"
 OUT = BACKUP / "BNI_최강챕터_브로슈어_피처발표판_2026-12.pdf"
-BLOCK = HERE / "out" / "feature-block.png"
-REGION_TOP = 700  # 원본 4쪽 그림(2382×3369px)에서 구역이 시작하는 y
-PAGE_INDEX = 3
+PX = 4  # 원본 그림 2382px = 595.5pt → 1pt = 4px
+
+MEMBER_COUNT = "30"  # 선주희 노무사 합류 후 멤버 수(원본 그림에는 29 로 적혀 있음)
+WANTED_REPLACE = "회계사"  # 4쪽 "이런 분을 찾습니다" 08 노무사 → 채워졌으므로 바꿔 넣는 분야
+
+FONT_DIRS = [Path(r"C:\Windows\Fonts"), Path.home() / "AppData/Local/Microsoft/Windows/Fonts"]
+
+
+def font(size, weight=500):
+    for d in FONT_DIRS:
+        f = d / "PretendardVariable.ttf"
+        if f.exists():
+            ft = ImageFont.truetype(str(f), size)
+            try:
+                ft.set_variation_by_axes([weight])
+            except Exception:
+                pass
+            return ft
+    return ImageFont.truetype(str(FONT_DIRS[0] / ("malgunbd.ttf" if weight >= 600 else "malgun.ttf")), size)
+
+
+def text_bbox(img, box, bright=True, thresh=140):
+    """box 안에서 글자 픽셀(밝거나 어두운)의 경계를 찾는다. (x0, y0, x1, y1) 절대 좌표."""
+    a = np.asarray(img.crop(box).convert("L"))
+    m = a > thresh if bright else a < thresh
+    ys, xs = np.where(m)
+    if not len(xs):
+        sys.exit(f"글자를 찾지 못했습니다: {box}")
+    return (box[0] + xs.min(), box[1] + ys.min(), box[0] + xs.max() + 1, box[1] + ys.max() + 1)
+
+
+def replace_text(img, search_box, text, fill, bg, weight=500, align="left", bright=True, size_ratio=0.80, thresh=140, fit_width=None):
+    """search_box 안의 글자를 bg 색으로 지우고 같은 높이·같은 세로 위치에 text 를 그린다."""
+    x0, y0, x1, y1 = text_bbox(img, search_box, bright, thresh)
+    if bg is None:  # 글자가 아닌 픽셀의 중간값 = 그 자리의 바탕색
+        reg = np.asarray(img.crop(search_box).convert("RGB")).reshape(-1, 3)
+        lum = reg.mean(axis=1)
+        keep = reg[lum < thresh] if bright else reg[lum > thresh]
+        bg = tuple(int(v) for v in np.median(keep, axis=0))
+    d = ImageDraw.Draw(img)
+    d.rectangle(search_box, fill=bg)
+    size = max(10, round((y1 - y0) / size_ratio))
+    ft = font(size, weight)
+    while fit_width and ft.getlength(text) > fit_width and size > 8:  # 원래 글자 폭 안에 들어가도록 줄임
+        size -= 1
+        ft = font(size, weight)
+    cy = (y0 + y1) / 2
+    if align == "center":
+        d.text(((search_box[0] + search_box[2]) / 2, cy), text, font=ft, fill=fill, anchor="mm")
+    else:
+        d.text((x0, cy), text, font=ft, fill=fill, anchor="lm")
+    return (x0, y0, x1, y1)
+
+
+def jpeg_bytes(img, quality=92):
+    buf = io.BytesIO()
+    img.save(buf, "JPEG", quality=quality, optimize=True)
+    return buf.getvalue()
+
+
+def page_image(doc, page):
+    xref = max(page.get_images(full=True), key=lambda i: i[2] * i[3])[0]  # 가장 큰 그림 = 쪽 전체
+    return Image.open(io.BytesIO(doc.extract_image(xref)["image"])).convert("RGB")
+
+
+def build_page4(src):
+    page = src[3]
+    base = page_image(src, page)
+    navy = tuple(int(v) for v in np.asarray(base)[600, 60])
+    cream = (241, 236, 226)
+    # "어떤 순간이든 29명의 전문가가 한 팀으로 움직입니다" → 30명 (금색 제목은 제외하려고 밝기 기준 200)
+    replace_text(base, (1760, 612, 2242, 660), f"{MEMBER_COUNT}명의 전문가가 한 팀으로 움직입니다", cream, None, weight=450, align="center", thresh=200)  # 상자 안쪽 x 1744~2257
+    # "이런 분을 찾습니다" 08 노무사 → 채워졌으므로 다른 분야로
+    replace_text(base, (1812, 2336, 2010, 2382), WANTED_REPLACE, cream, None, weight=600)
+    block = Image.open(OUT_DIR / "feature-block.png").convert("RGB")
+    if block.width != base.width:
+        sys.exit(f"폭이 다릅니다: 원본 {base.width}, 구역 {block.width}")
+    base.paste(block, (0, 700))
+    return base
+
+
+def patch_page2(src, out):
+    """2쪽은 원본 쪽을 그대로 두고 그 위에 그림을 얹는다(보이지 않는 글자층 유지)."""
+    page = out[1]
+    base = page_image(src, src[1])
+    navy = tuple(int(v) for v in np.asarray(base)[520, 500])
+    cream = (241, 236, 226)
+    # 상단 "어느 순간이든 29명의 전문가가" → 30명의
+    box = (663, 512, 701, 552)  # "29" 두 글자만(x 667~699), 바로 옆 "명" 은 703 부터
+    patch = base.crop(box)
+    replace_text(patch, (0, 0, patch.width, patch.height), MEMBER_COUNT, cream, navy, weight=450, size_ratio=0.72, fit_width=33)
+    page.insert_image(pymupdf.Rect(box[0] / PX, box[1] / PX, box[2] / PX, box[3] / PX), stream=jpeg_bytes(patch, 95))
+    # Ⅲ 세무·법률·금융팀 구역(선주희 포함 6명)
+    block = Image.open(OUT_DIR / "team3-block.png").convert("RGB")
+    top_pt = 556
+    rect = pymupdf.Rect(0, top_pt, page.rect.width, top_pt + block.height / PX)
+    page.insert_image(rect, stream=jpeg_bytes(block))
+    # 검색용 보이지 않는 글자
+    data = json.loads((HERE / "team3-data.json").read_text("utf-8"))
+    words = " ".join(f"{m['name']} {m['company']} {m['field']}" for m in data["members"])
+    page.insert_text(pymupdf.Point(76, top_pt + 20), f"{data['eyebrow']} {data['title']} {words}", fontsize=4, fontname="korea", render_mode=3)
 
 
 def main():
     if not SRC.exists():
         sys.exit(f"원본 PDF 가 없습니다: {SRC}")
-    if not BLOCK.exists():
-        sys.exit(f"구역 PNG 가 없습니다. 먼저 node tools/brochure/render.js 를 실행하세요: {BLOCK}")
+    for name in ("feature-block.png", "team3-block.png"):
+        if not (OUT_DIR / name).exists():
+            sys.exit(f"구역 PNG 가 없습니다. 먼저 node tools/brochure/render.js 를 실행하세요: {OUT_DIR / name}")
     src = pymupdf.open(SRC)
-    page = src[PAGE_INDEX]
-    xref = page.get_images(full=True)[0][0]
-    info = src.extract_image(xref)
-    base = Image.open(io.BytesIO(info["image"])).convert("RGB")
-    block = Image.open(BLOCK).convert("RGB")
-    if block.width != base.width:
-        sys.exit(f"폭이 다릅니다: 원본 {base.width}, 구역 {block.width}")
-    base.paste(block, (0, REGION_TOP))
-    buf = io.BytesIO()
-    base.save(buf, "JPEG", quality=92, optimize=True)
-
     out = pymupdf.open()
-    out.insert_pdf(src, from_page=0, to_page=PAGE_INDEX - 1)
-    new_page = out.new_page(width=page.rect.width, height=page.rect.height)
-    new_page.insert_image(new_page.rect, stream=buf.getvalue())
+    out.insert_pdf(src, from_page=0, to_page=2)
+    patch_page2(src, out)
+    page4 = build_page4(src)
+    new_page = out.new_page(width=src[3].rect.width, height=src[3].rect.height)
+    new_page.insert_image(new_page.rect, stream=jpeg_bytes(page4))
     out.set_metadata({**src.metadata, "title": "BNI 최강챕터 브로슈어 – 피처 발표 시즌판 (2026-12 일정)"})
     out.save(OUT, garbage=3, deflate=True)
-    (HERE / "out").mkdir(exist_ok=True)
-    preview = HERE / "out" / "page4-preview.jpg"
-    base.resize((base.width // 4, base.height // 4)).save(preview, quality=85)
-    print("저장:", OUT, "| 쪽수", len(out), "| 미리보기", preview)
+    OUT_DIR.mkdir(exist_ok=True)
+    for i in (1, 3):
+        out[i].get_pixmap(dpi=72).save(OUT_DIR / f"page{i + 1}-preview.png")
+    print("저장:", OUT, "| 쪽수", len(out), "| 미리보기", OUT_DIR / "page2-preview.png", OUT_DIR / "page4-preview.png")
 
 
 if __name__ == "__main__":

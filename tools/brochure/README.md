@@ -6,10 +6,12 @@
 - 원본·완성 PDF 위치: `E:\projects\_backup\brochure\` (2~3쪽에 멤버 전화번호가 있어 저장소에 넣지 않는다)
   - 원본: `원본_2026-11-09_피처발표판.pdf`
   - 완성: `BNI_최강챕터_브로슈어_피처발표판_2026-12.pdf`
-- `feature-data.json` 발표자 순서·날짜·통계 상자·쉬는 날 안내. **일정이 바뀌면 이 파일만 고친다.**
-- `feature-block.html` + `feature-block.css` 구역 디자인(2382×1390px). 사진은 `assets/images/member-<이름>.jpg`.
+- `feature-data.json` 4쪽 발표자 순서·날짜·통계 상자·쉬는 날 안내. **일정이 바뀌면 이 파일만 고친다.** 지난 발표는 `done` 으로 옮긴다(그림에는 안 나옴).
+- `team3-data.json` 2쪽 Ⅲ 세무·법률·금융팀 6명(선주희 포함). 전화번호는 저장소 밖 `E:\projects\_backuprochure\phones.json`(이름→번호)에 두고 render.js 가 합친다. 번호가 없으면 빈 줄.
+- `feature-block.html` + `feature-block.css` 4쪽 구역 디자인(2382×1390px, y=700px 부터). 사진은 `assets/images/member-<이름>.jpg`.
+- `team3-block.html` + `team3-block.css` 2쪽 Ⅲ팀 구역(2382×856px, y=556pt 부터). 2쪽은 원본 쪽 위에 그림을 얹는 방식이라 보이지 않는 글자층(검색용)이 남고, 선주희 검색어는 compose.py 가 따로 넣는다.
 - `render.js` 설치된 Chrome 으로 구역을 PNG 로 찍음 → `out/feature-block.png` (out/ 은 커밋 안 함)
-- `compose.py` 원본 4쪽 그림에 PNG 를 덮고 새 PDF 저장, `out/page4-preview.jpg` 미리보기
+- `compose.py` 원본 위에 PNG 를 덮고 새 PDF 저장, `out/page2-preview.png`·`out/page4-preview.png` 미리보기. 작은 글자 수정도 여기서: 2쪽·4쪽 멤버 수(`MEMBER_COUNT`, 29→30), 4쪽 "이런 분을 찾습니다" 08 노무사 → `WANTED_REPLACE`(기본 회계사).
 
 ```
 npm run brochure      # render.js → compose.py 순서로 실행

@@ -1,0 +1,39 @@
+{
+  "numeral": "III",
+  "eyebrow": "TAX · LEGAL · FINANCE · 6 MEMBERS",
+  "title": "세무·법률·금융팀",
+  "subtitle": "세무, 법인컨설팅, 민사·형사 법률, 노무, 대출·예적금까지",
+  "members": [
+    {
+      "name": "윤성기",
+      "company": "세무법인아크로 가산점",
+      "field": "세무컨설팅·기장·경리"
+    },
+    {
+      "name": "박웅희",
+      "company": "GW법률사무소",
+      "field": "변호사·민사·이혼",
+      "badge": "GOLD CLUB"
+    },
+    {
+      "name": "박승호",
+      "company": "법무법인 정윤",
+      "field": "변호사·형사·소송"
+    },
+    {
+      "name": "선주희",
+      "company": "서온 노동법률사무소",
+      "field": "노무사·인사노무·근로계약"
+    },
+    {
+      "name": "김희심",
+      "company": "고양축산농협",
+      "field": "개인·법인 대출·예적금"
+    },
+    {
+      "name": "이병길",
+      "company": "인카금융서비스",
+      "field": "법인컨설팅·보장 설계"
+    }
+  ]
+}

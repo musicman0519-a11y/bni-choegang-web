@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>브로슈어 2쪽 세무·법률·금융팀 구역</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="team3-block.css">
+</head>
+<body>
+<section class="block" id="block">
+  <div class="numeral" id="numeral"></div>
+  <div class="body">
+    <header class="head">
+      <p class="eyebrow" id="eyebrow"></p>
+      <h1 class="title" id="title"></h1>
+      <p class="subtitle" id="subtitle"></p>
+    </header>
+    <div class="members" id="members"></div>
+  </div>
+</section>
+<script>
+// render.js 가 team3-data.json 을 읽어 window.renderBlock(data) 로 넘긴다.
+window.renderBlock = (data) => {
+  document.querySelector("#numeral").textContent = data.numeral;
+  document.querySelector("#eyebrow").textContent = data.eyebrow;
+  document.querySelector("#title").textContent = data.title;
+  document.querySelector("#subtitle").textContent = data.subtitle;
+  document.querySelector("#members").innerHTML = data.members.map((m) => `
+    <article class="card">
+      <div class="photo"><img src="../../assets/images/member-${m.name}.jpg" alt=""></div>
+      <p class="badge">${m.badge || ""}</p>
+      <p class="name">${m.name}</p>
+      <p class="company">${m.company}</p>
+      <p class="field">${m.field}</p>
+      <p class="phone">${m.phone || "&nbsp;"}</p>
+    </article>`).join("");
+};
+</script>
+</body>
+</html>
