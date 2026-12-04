@@ -36,7 +36,7 @@
   const expertDetails = window.siteMembers || staticMembers;
   window.chapterMembers = expertDetails;
   // 사진을 바꾸면 PHOTO_VERSION 을 올린다 → 브라우저·CDN 이 옛 사진을 계속 보여주는 일을 막는다 (저장소 안 사진에만 붙임)
-  const PHOTO_VERSION = 2;
+  const PHOTO_VERSION = 3;
   window.memberPhoto = (member) => {
     const path = member.photo || `assets/images/member-${member.name}.jpg`;
     return /^assets\//.test(path) ? `${path}?v=${PHOTO_VERSION}` : path;

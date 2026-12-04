@@ -46,7 +46,7 @@ const posts = sandbox.window.staticPosts;
 const memberByName = new Map(members.map((m) => [m.name, m]));
 const splitCompany = (m) => { const [company, role] = String(m.company).split(" · "); return { company, role: role || "" }; };
 const memberPhoto = (m) => `assets/images/member-${m.name}.jpg`;
-const PHOTO_VERSION = 2; // experts.js 의 PHOTO_VERSION 과 같이 올린다 (화면 <img> 에만 붙이고 meta·JSON-LD 주소는 그대로)
+const PHOTO_VERSION = 3; // experts.js 의 PHOTO_VERSION 과 같이 올린다 (화면 <img> 에만 붙이고 meta·JSON-LD 주소는 그대로)
 const memberPhotoSrc = (m) => `${memberPhoto(m)}?v=${PHOTO_VERSION}`;
 const namecardOf = (m) => (exists(`assets/images/namecard-${m.name}.jpg`) ? `assets/images/namecard-${m.name}.jpg` : "");
 const memberPath = (m) => `member/${encodeURIComponent(m.name)}/`;
