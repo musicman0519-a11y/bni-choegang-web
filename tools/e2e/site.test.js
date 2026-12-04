@@ -202,11 +202,11 @@ const expect = (cond, msg) => { if (!cond) throw new Error(msg); };
     await page.close();
     return `새 ${fresh} / 전체 ${all}`;
   });
-  await test("관리자(데모): 멤버 29명 · 글 52건 · 배너 3장 · 일정 2건 · 관리자 2명 탭이 모두 열린다", async () => {
+  await test("관리자(데모): 멤버 30명 · 글 52건 · 배너 3장 · 일정 2건 · 관리자 2명 탭이 모두 열린다", async () => {
     const page = await open("admin.html?demo");
     await page.waitForFunction(() => !document.querySelector("#adminApp").hidden, { timeout: 15000 });
     const counts = {};
-    const tabs = [["members", "#memberRows > *", 29], ["posts", "#postRows > *", 52], ["banners", "#bannerGrid figure", 3], ["schedule", "#scheduleRows > *", 2], ["admins", "#adminRows > *", 2]];
+    const tabs = [["members", "#memberRows > *", 30], ["posts", "#postRows > *", 52], ["banners", "#bannerGrid figure", 3], ["schedule", "#scheduleRows > *", 2], ["admins", "#adminRows > *", 2]];
     for (const [tab, sel, want] of tabs) {
       await page.click(`.admin-tabs [data-tab="${tab}"]`);
       await page.waitForFunction((s, w) => document.querySelectorAll(s).length >= w, { timeout: 10000 }, sel, want).catch(() => {});
@@ -422,13 +422,13 @@ const expect = (cond, msg) => { if (!cond) throw new Error(msg); };
 
 
   // ── 클릭 통계 ─────────────────────────────────────────
-  await test("관리자(데모) 통계 탭: 카드 7개·멤버 29행·유입 경로·최근 로그·CSV 버튼", async () => {
+  await test("관리자(데모) 통계 탭: 카드 7개·멤버 30행·유입 경로·최근 로그·CSV 버튼", async () => {
     const page = await open("admin.html?demo");
     await page.waitForFunction(() => !document.querySelector("#adminApp").hidden, { timeout: 15000 });
     await page.click('.admin-tabs [data-tab="stats"]');
-    await page.waitForFunction(() => document.querySelectorAll("#statsMembers tbody tr").length >= 29, { timeout: 10000 });
+    await page.waitForFunction(() => document.querySelectorAll("#statsMembers tbody tr").length >= 30, { timeout: 10000 });
     const st = await page.evaluate(() => ({ cards: document.querySelectorAll("#statsCards .stats-card").length, rows: document.querySelectorAll("#statsMembers tbody tr").length, ch: document.querySelectorAll("#statsChannels .stats-bar").length, recent: document.querySelectorAll("#statsRecent tbody tr").length, csv: !!document.querySelector("#statsCsv") }));
-    expect(st.cards === 7 && st.rows === 29 && st.ch > 0 && st.recent > 0 && st.csv, JSON.stringify(st));
+    expect(st.cards === 7 && st.rows === 30 && st.ch > 0 && st.recent > 0 && st.csv, JSON.stringify(st));
     const sum = await page.$$eval("#statsMembers tbody tr td:last-child", (tds) => tds.reduce((a, td) => a + Number(td.textContent), 0));
     const total = await page.$eval("#statsCards .stats-card:nth-child(6) b", (b) => Number(b.textContent));
     expect(sum === total, `멤버 합계 ${sum} ≠ 전체 ${total}`);
