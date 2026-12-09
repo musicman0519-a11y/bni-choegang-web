@@ -47,7 +47,7 @@ def text_bbox(img, box, bright=True, thresh=140):
 
 
 def replace_text(img, search_box, text, fill, bg, weight=500, align="left", bright=True, size_ratio=0.80, thresh=140, fit_width=None):
-    """search_box 안의 글자를 bg 색으로 지우고 같은 높이·같은 세로 위치에 text 를 그린다."""
+    """search_box 안의 글자를 bg 색(None 이면 그 자리 바탕색)으로 지우고 같은 높이·세로 위치에 text 를 그린다."""
     x0, y0, x1, y1 = text_bbox(img, search_box, bright, thresh)
     if bg is None:  # 글자가 아닌 픽셀의 중간값 = 그 자리의 바탕색
         reg = np.asarray(img.crop(search_box).convert("RGB")).reshape(-1, 3)
@@ -83,10 +83,9 @@ def page_image(doc, page):
 def build_page4(src):
     page = src[3]
     base = page_image(src, page)
-    navy = tuple(int(v) for v in np.asarray(base)[600, 60])
     cream = (241, 236, 226)
-    # "어떤 순간이든 29명의 전문가가 한 팀으로 움직입니다" → 30명 (금색 제목은 제외하려고 밝기 기준 200)
-    replace_text(base, (1760, 612, 2242, 660), f"{MEMBER_COUNT}명의 전문가가 한 팀으로 움직입니다", cream, None, weight=450, align="center", thresh=200)  # 상자 안쪽 x 1744~2257
+    # "어떤 순간이든 29명의 전문가가 한 팀으로 움직입니다" → 30명 (상자 안쪽 x 1744~2257, 금색 제목은 제외하려고 밝기 기준 200)
+    replace_text(base, (1760, 612, 2242, 660), f"{MEMBER_COUNT}명의 전문가가 한 팀으로 움직입니다", cream, None, weight=450, align="center", thresh=200)
     # "이런 분을 찾습니다" 08 노무사 → 채워졌으므로 다른 분야로
     replace_text(base, (1812, 2336, 2010, 2382), WANTED_REPLACE, cream, None, weight=600)
     block = Image.open(OUT_DIR / "feature-block.png").convert("RGB")
@@ -94,28 +93,6 @@ def build_page4(src):
         sys.exit(f"폭이 다릅니다: 원본 {base.width}, 구역 {block.width}")
     base.paste(block, (0, 700))
     return base
-
-
-def patch_page2(src, out):
-    """2쪽은 원본 쪽을 그대로 두고 그 위에 그림을 얹는다(보이지 않는 글자층 유지)."""
-    page = out[1]
-    base = page_image(src, src[1])
-    navy = tuple(int(v) for v in np.asarray(base)[520, 500])
-    cream = (241, 236, 226)
-    # 상단 "어느 순간이든 29명의 전문가가" → 30명의
-    box = (663, 512, 701, 552)  # "29" 두 글자만(x 667~699), 바로 옆 "명" 은 703 부터
-    patch = base.crop(box)
-    replace_text(patch, (0, 0, patch.width, patch.height), MEMBER_COUNT, cream, navy, weight=450, size_ratio=0.72, fit_width=33)
-    page.insert_image(pymupdf.Rect(box[0] / PX, box[1] / PX, box[2] / PX, box[3] / PX), stream=jpeg_bytes(patch, 95))
-    # Ⅲ 세무·법률·금융팀 구역(선주희 포함 6명)
-    block = Image.open(OUT_DIR / "team3-block.png").convert("RGB")
-    top_pt = 556
-    rect = pymupdf.Rect(0, top_pt, page.rect.width, top_pt + block.height / PX)
-    page.insert_image(rect, stream=jpeg_bytes(block))
-    # 검색용 보이지 않는 글자
-    data = json.loads((HERE / "team3-data.json").read_text("utf-8"))
-    words = " ".join(f"{m['name']} {m['company']} {m['field']}" for m in data["members"])
-    page.insert_text(pymupdf.Point(76, top_pt + 20), f"{data['eyebrow']} {data['title']} {words}", fontsize=4, fontname="korea", render_mode=3)
 
 
 def patch_page1(src, out):
@@ -131,26 +108,54 @@ def patch_page1(src, out):
     page.insert_image(rect, stream=jpeg_bytes(patch, 95))
 
 
+def patch_page2_count(src, out):
+    """2쪽 상단 '어느 순간이든 29명의 전문가가' → 30명의. 원본 쪽은 그대로 두고 숫자 두 자리만 덮는다."""
+    page = out[1]
+    base = page_image(src, src[1])
+    navy = tuple(int(v) for v in np.asarray(base)[520, 500])
+    cream = (241, 236, 226)
+    box = (663, 512, 701, 552)  # "29" 두 글자(x 667~699), 바로 옆 "명" 은 703 부터
+    patch = base.crop(box)
+    replace_text(patch, (0, 0, patch.width, patch.height), MEMBER_COUNT, cream, navy, weight=450, size_ratio=0.72, fit_width=33)
+    page.insert_image(pymupdf.Rect(box[0] / PX, box[1] / PX, box[2] / PX, box[3] / PX), stream=jpeg_bytes(patch, 95))
+
+
+def overlay_teams(out):
+    """teams.json 의 팀 구역을 해당 쪽 위에 얹는다(원본 사진·보이지 않는 글자층은 아래에 남음). 검색용 글자도 넣는다."""
+    teams = json.loads((HERE / "teams.json").read_text("utf-8"))["teams"]
+    for team in teams:
+        page = out[team["page"] - 1]
+        png = OUT_DIR / f"{team['id']}.png"
+        if not png.exists():
+            sys.exit(f"구역 PNG 가 없습니다. 먼저 node tools/brochure/render.js 를 실행하세요: {png}")
+        block = Image.open(png).convert("RGB")
+        top = team["top_pt"]
+        rect = pymupdf.Rect(0, top, page.rect.width, top + block.height / PX)
+        page.insert_image(rect, stream=jpeg_bytes(block))
+        words = " ".join(f"{m['name']} {m['company']} {m['field']} {' '.join(m.get('badges', []))}" for m in team["members"])
+        page.insert_text(pymupdf.Point(76, top + 20), f"{team['eyebrow']} {team['title']} {words}", fontsize=4, fontname="korea", render_mode=3)
+
+
 def main():
     if not SRC.exists():
         sys.exit(f"원본 PDF 가 없습니다: {SRC}")
-    for name in ("feature-block.png", "team3-block.png"):
-        if not (OUT_DIR / name).exists():
-            sys.exit(f"구역 PNG 가 없습니다. 먼저 node tools/brochure/render.js 를 실행하세요: {OUT_DIR / name}")
+    if not (OUT_DIR / "feature-block.png").exists():
+        sys.exit(f"구역 PNG 가 없습니다. 먼저 node tools/brochure/render.js 를 실행하세요: {OUT_DIR / 'feature-block.png'}")
     src = pymupdf.open(SRC)
     out = pymupdf.open()
     out.insert_pdf(src, from_page=0, to_page=2)
     patch_page1(src, out)
-    patch_page2(src, out)
+    patch_page2_count(src, out)
+    overlay_teams(out)
     page4 = build_page4(src)
     new_page = out.new_page(width=src[3].rect.width, height=src[3].rect.height)
     new_page.insert_image(new_page.rect, stream=jpeg_bytes(page4))
     out.set_metadata({**src.metadata, "title": "BNI 최강챕터 브로슈어 – 피처 발표 시즌판 (2026-12 일정)"})
     out.save(OUT, garbage=3, deflate=True)
     OUT_DIR.mkdir(exist_ok=True)
-    for i in (1, 3):
+    for i in range(4):
         out[i].get_pixmap(dpi=72).save(OUT_DIR / f"page{i + 1}-preview.png")
-    print("저장:", OUT, "| 쪽수", len(out), "| 미리보기", OUT_DIR / "page2-preview.png", OUT_DIR / "page4-preview.png")
+    print("저장:", OUT, "| 쪽수", len(out), "| 미리보기", OUT_DIR / "page*-preview.png")
 
 
 if __name__ == "__main__":

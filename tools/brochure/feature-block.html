@@ -39,7 +39,7 @@ window.renderBlock = (data) => {
   const card = (p, index) => `
     <article class="card">
       <p class="date"><span class="no">${String(index + 1).padStart(2, "0")}</span> <span class="day">${p.date}</span> <span class="wed">WED</span></p>
-      <div class="photo"><img src="../../assets/images/member-${p.name}.jpg" alt=""></div>
+      <div class="photo"><img src="${p.photoSrc}" alt=""></div>
       <p class="name">${p.name} <span class="team">${p.team}</span></p>
       <p class="company">${p.company}</p>
       <p class="field">${p.field}</p>

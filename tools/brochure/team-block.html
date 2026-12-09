@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>브로슈어 팀 구역</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="team-block.css">
+</head>
+<body>
+<section class="block" id="block">
+  <div class="numeral" id="numeral"></div>
+  <div class="body">
+    <header class="head">
+      <p class="eyebrow" id="eyebrow"></p>
+      <h1 class="title" id="title"></h1>
+      <p class="subtitle" id="subtitle"></p>
+    </header>
+    <div class="members" id="members"></div>
+  </div>
+</section>
+<script>
+// render.js 가 teams.json 의 팀 하나(전화번호·사진 경로 합친 것)를 window.renderBlock(team) 으로 넘긴다.
+window.renderBlock = (team) => {
+  const root = document.documentElement.style;
+  root.setProperty("--h", `${team.height_px}px`);
+  root.setProperty("--photo-h", `${team.photo_h || 356}px`);
+  root.setProperty("--card-w", team.members.length >= 7 ? "262px" : "288px");
+  document.querySelector("#numeral").textContent = team.numeral;
+  document.querySelector("#eyebrow").textContent = team.eyebrow;
+  document.querySelector("#title").textContent = team.title;
+  document.querySelector("#subtitle").textContent = team.subtitle;
+  const badgeLines = Math.max(1, ...team.members.map((m) => (m.badges || []).length));
+  root.setProperty("--badge-lines", badgeLines);
+  document.querySelector("#members").innerHTML = team.members.map((m) => `
+    <article class="card">
+      <div class="photo"><img src="${m.photoSrc}" alt=""></div>
+      <p class="badges">${(m.badges || []).map((b) => `<span>${b}</span>`).join("")}</p>
+      <p class="name">${m.name}</p>
+      <p class="company">${m.company}</p>
+      <p class="field">${m.field}</p>
+      <p class="phone">${m.phone || "&nbsp;"}</p>
+    </article>`).join("");
+};
+</script>
+</body>
+</html>
