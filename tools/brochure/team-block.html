@@ -31,6 +31,7 @@ window.renderBlock = (team) => {
   document.querySelector("#subtitle").textContent = team.subtitle;
   const badgeLines = Math.max(1, ...team.members.map((m) => (m.badges || []).length));
   root.setProperty("--badge-lines", badgeLines);
+  document.querySelector("#members").classList.toggle("few", team.members.length <= 4);
   document.querySelector("#members").innerHTML = team.members.map((m) => `
     <article class="card">
       <div class="photo"><img src="${m.photoSrc}" alt=""></div>
